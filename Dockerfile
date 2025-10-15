@@ -1,6 +1,6 @@
 # 使用 Node.js 20 官方镜像（使用国内镜像加速）
 # 可选方案：使用 dockerproxy 镜像代理
-FROM dockerproxy.com/library/node:20-alpine AS base
+FROM docker.m.daocloud.io/library/node:20-alpine AS base
 # 或者使用阿里云镜像（取消下面一行的注释）
 # FROM registry.cn-hangzhou.aliyuncs.com/acs/node:20-alpine AS base
 
