@@ -21,7 +21,7 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
 # 构建应用
-RUN npm build
+RUN npm run build
 
 # 运行阶段
 FROM base AS runner
