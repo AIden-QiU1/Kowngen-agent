@@ -1,11 +1,16 @@
-# 使用 Node.js 20 官方镜像
-FROM node:20-alpine AS base
+# 使用 Node.js 20 官方镜像（使用国内镜像加速）
+# 可选方案：使用 dockerproxy 镜像代理
+FROM dockerproxy.com/library/node:20-alpine AS base
+# 或者使用阿里云镜像（取消下面一行的注释）
+# FROM registry.cn-hangzhou.aliyuncs.com/acs/node:20-alpine AS base
 
 # 安装依赖阶段
 FROM base AS deps
 RUN apk add --no-cache libc6-compat
 WORKDIR /app
 
+# 配置 npm 使用淘宝镜像加速
+# RUN npm config set registry https://registry.npmmirror.com
 
 # 复制依赖文件
 COPY package.json package-lock.json* ./
