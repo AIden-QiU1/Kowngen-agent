@@ -35,6 +35,8 @@ import {
 } from "@/components/chat-ui/chat-input-attachment";
 import React from "react";
 
+import { ChatModelSelect } from "./chat-model-select";
+
 export type ChatInputProps = Omit<PromptInputProps, "onSubmit"> & {
   onSubmit?: (e: PromptInputMessage, model?: string) => void;
   status?: ChatStatus;
@@ -45,6 +47,7 @@ export type ChatInputProps = Omit<PromptInputProps, "onSubmit"> & {
   showMic?: boolean;
   showWebSearch?: boolean;
   showModelSelect?: boolean;
+  defaultModel?: string;
 };
 
 export interface ChatInputRef {
@@ -63,19 +66,17 @@ export const ChatInput = React.forwardRef<ChatInputRef, ChatInputProps>(
       showMic = false,
       showWebSearch = false,
       showModelSelect = false,
+      defaultModel,
     } = props;
     const attachmentRef = useRef<ChatInputAttachmentRef>(null);
 
-    const [models] = useState<{ id: string; name: string }[]>([]);
-    const [model, setModel] = useState<string | undefined>(undefined);
+    const [model, setModel] = useState<string | undefined>(defaultModel);
     const [webSearch, setWebSearch] = useState(false);
     const [useMicrophone, setUseMicrophone] = useState<boolean>(false);
 
-    useEffect(() => {
-      if (!model && models && models.length > 0) {
-        setModel(models[0].id);
-      }
-    }, [models, model]);
+    // useEffect(() => {
+    //   setModel(defaultModel ?? models[0].id);
+    // }, [defaultModel]);
 
     useImperativeHandle(ref, () => ({
       attachmentsClear: () => {
@@ -132,23 +133,10 @@ export const ChatInput = React.forwardRef<ChatInputRef, ChatInputProps>(
               </PromptInputButton>
             )}
             {showModelSelect && (
-              <PromptInputModelSelect
-                onValueChange={(value) => {
-                  if (value) setModel(value);
-                }}
+              <ChatModelSelect
                 value={model}
-              >
-                <PromptInputModelSelectTrigger>
-                  <PromptInputModelSelectValue />
-                </PromptInputModelSelectTrigger>
-                <PromptInputModelSelectContent>
-                  {models?.map((model) => (
-                    <PromptInputModelSelectItem key={model.id} value={model.id}>
-                      {model.name}
-                    </PromptInputModelSelectItem>
-                  ))}
-                </PromptInputModelSelectContent>
-              </PromptInputModelSelect>
+                onChange={setModel}
+              ></ChatModelSelect>
             )}
           </PromptInputTools>
           <PromptInputSubmit
