@@ -3,28 +3,34 @@ import { fetcher } from "@/lib/swr";
 import useSWR from "swr";
 
 export const useProviders = () => {
-  return useSWR<
-    {
+  const swr = useSWR<{
+    providers: {
       id: string;
       name: string;
-      models: {
-        id: string;
-        name: string;
-      }[];
-    }[]
-  >("/api/models", fetcher, {
+      models: { id: string; name: string }[];
+    }[];
+    defaultModel?: string;
+  }>("/api/models", fetcher, {
     dedupingInterval: 60_000 * 5,
     revalidateOnFocus: false,
-    fallbackData: [],
+    //fallbackData: [],
 
     onSuccess: (data) => {
       const status = useProviderStore.getState();
-      if (!status.currentModel) {
-        const model = data[0].models[0].id;
+      if (!status.defaultModel && data?.providers?.length > 0) {
+        const model =
+          data.defaultModel ??
+          `${data?.providers[0].id}/${data?.providers[0].models[0].id}`;
         useProviderStore.setState({
-          currentModel: model,
+          defaultModel: model,
         });
       }
     },
   });
+
+  return {
+    ...swr,
+    isLoading: swr.isLoading,
+    isValidating: swr.isValidating,
+  };
 };

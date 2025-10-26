@@ -10,10 +10,12 @@ import {
 } from "../ai-elements/prompt-input";
 import { useProviders } from "@/hooks/use-providers";
 import { useProviderStore } from "@/store/index";
+import { Loader2Icon } from "lucide-react";
+import { Spinner } from "../ui/spinner";
+import { SelectLabel } from "../ui/select";
 
 export type ChatModelSelectProps = {
   className?: string;
-  defaultModel?: string;
   value?: string;
   onChange?: (model: string) => void;
 };
@@ -24,9 +26,9 @@ export const ChatModelSelect = React.forwardRef<
   ChatModelSelectRef,
   ChatModelSelectProps
 >((props, ref) => {
-  const { className, defaultModel, value, onChange } = props;
-  const { data: providers } = useProviders();
-  const { currentModel, setCurrentModel } = useProviderStore();
+  const { className, value, onChange } = props;
+  const { data, isLoading } = useProviders();
+  const { defaultModel, setDefaultModel } = useProviderStore();
 
   useEffect(() => {
     if (defaultModel) {
@@ -34,36 +36,62 @@ export const ChatModelSelect = React.forwardRef<
     }
   }, [defaultModel]);
 
-  useEffect(() => {
-    if (currentModel && !value) {
-      onChange?.(currentModel);
-    }
-  }, [currentModel]);
+  // useEffect(() => {
+  //   if (defaultModel && !value) {
+  //     onChange?.(defaultModel);
+  //   }
+  // }, [defaultModel]);
 
   return (
     <PromptInputModelSelect
       onValueChange={(value) => {
         if (value) {
           onChange?.(value);
-          setCurrentModel(value);
+          setDefaultModel(value);
         }
       }}
       value={value}
+      disabled={isLoading}
     >
       <PromptInputModelSelectTrigger>
-        <PromptInputModelSelectValue />
+        <PromptInputModelSelectValue
+          placeholder={
+            isLoading ? (
+              <div className="flex items-center gap-2">
+                {" "}
+                <Spinner /> Loading...
+              </div>
+            ) : undefined
+          }
+        />
       </PromptInputModelSelectTrigger>
       <PromptInputModelSelectContent>
-        {providers?.map((provider) => (
-          <div key={provider.id}>
-            <small>{provider.name}</small>
-            {provider.models.map((model) => (
-              <PromptInputModelSelectItem key={model.id} value={model.id}>
-                {model.name}
-              </PromptInputModelSelectItem>
-            ))}
+        {isLoading ? (
+          <div className="p-2 text-sm text-muted-foreground">
+            <Spinner />
           </div>
-        ))}
+        ) : (
+          data.providers
+            ?.filter(
+              (provider) => provider.models && provider.models?.length > 0
+            )
+            ?.map((provider) => (
+              <div key={provider.id}>
+                <small className="text-xs text-muted-foreground">
+                  {provider.name}
+                </small>
+
+                {provider.models.map((model) => (
+                  <PromptInputModelSelectItem
+                    key={model.id}
+                    value={`${provider.id}/${model.id}`}
+                  >
+                    {model.name}
+                  </PromptInputModelSelectItem>
+                ))}
+              </div>
+            ))
+        )}
       </PromptInputModelSelectContent>
     </PromptInputModelSelect>
   );

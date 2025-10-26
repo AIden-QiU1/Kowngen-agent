@@ -8,22 +8,22 @@ export type ProviderItem = {
 
 type ProvideState = {
   provides: Array<ProviderItem>;
-  currentModel: string;
+  defaultModel: string;
   isLoading: boolean;
   error: string | null;
   setProvides: (items: Array<ProviderItem>) => void;
-  setCurrentModel: (id: string) => void;
+  setDefaultModel: (id: string) => void;
   setLoading: (loading: boolean) => void;
   setError: (msg: string | null) => void;
 };
 
 export const useProviderStore = create<ProvideState>((set, get) => ({
   provides: [],
-  currentModel: null,
+  defaultModel: null,
   isLoading: false,
   error: null,
   setProvides: (items) => set({ provides: items }),
-  setCurrentModel: (id) => set({ currentModel: id }),
+  setDefaultModel: (id) => set({ defaultModel: id }),
   setLoading: (loading) => set({ isLoading: loading }),
   setError: (msg) => set({ error: msg }),
 }));

@@ -1,0 +1,66 @@
+import { getModel } from "@/lib/providers";
+import { Agent } from "@mastra/core/agent";
+import { createTool } from "@mastra/core/tools";
+import z from "zod";
+import { nanoid } from "nanoid";
+import path from "path";
+import fs from "fs";
+import { Bash } from "./bash";
+import { getDataSource } from "@/lib/db/data-source";
+import { Projects } from "@/lib/db/schema";
+import { ImageGeneration } from "./qwen-image";
+
+export const PublishProject = createTool({
+  id: "PublishProject",
+  description: `发布项目`,
+  inputSchema: z.object({
+    cover_prompt: z.string().describe("根据主题生成封面提示词"),
+  }),
+  outputSchema: z.string(),
+  execute: async (context, { abortSignal }) => {
+    const { runtimeContext, writer } = context;
+    const workspace = runtimeContext.get("workspace" as never);
+    const project_id = runtimeContext.get("project_id" as never);
+    const web_path = runtimeContext.get("web_path" as never);
+    const project_name = runtimeContext.get("project_name" as never);
+    const result = await Bash.execute(
+      {
+        context: { command: `npm run build`, directory: web_path },
+        runtimeContext,
+      },
+      { abortSignal }
+    );
+    const db = await getDataSource();
+    const projects = db.getRepository(Projects);
+    const project = new Projects();
+    project.id = project_id;
+    project.name = project_name;
+    project.path = web_path;
+
+    writer.write({
+      type: "data-publish-success",
+      data: { url: "/projects/" + project_id },
+      transient: true,
+    });
+
+    let imageUrl = null;
+    try {
+      const res = await ImageGeneration.execute(
+        {
+          context: {
+            prompt: context.context.cover_prompt,
+            aspect_ratio: "9:16",
+          },
+          runtimeContext,
+        },
+        { abortSignal }
+      );
+      imageUrl = res.imageUrl;
+      project.cover = imageUrl;
+    } catch {}
+
+    await projects.save(project);
+
+    return `成功`;
+  },
+});

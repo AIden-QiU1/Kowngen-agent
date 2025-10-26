@@ -1,13 +1,28 @@
 import { Mastra } from "@mastra/core";
-import { agent } from "./agents";
+import {
+  agent,
+  courseOutlineAgent,
+  DeepResearchAgent,
+  GeneralAgent,
+  GenerateCourseAgent,
+} from "./agents";
+import { testWorkflow } from "./workflows";
+import { getStorage, getVectorStore } from "./storage";
 
 let mastra: Mastra | null = null;
 
 export const getMastra = () => {
   if (!mastra) {
     mastra = new Mastra({
-      agents: { agent },
-      // storage: getStorage(),
+      agents: {
+        agent,
+        courseOutlineAgent,
+        GeneralAgent,
+        DeepResearchAgent,
+        GenerateCourseAgent,
+      },
+      workflows: { testWorkflow },
+      storage: getStorage(),
       telemetry: {
         enabled: false,
       },

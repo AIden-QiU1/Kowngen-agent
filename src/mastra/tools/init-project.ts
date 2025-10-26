@@ -1,0 +1,84 @@
+import { getModel } from "@/lib/providers";
+import { Agent } from "@mastra/core/agent";
+import { createTool } from "@mastra/core/tools";
+import z from "zod";
+import { nanoid } from "nanoid";
+import path from "path";
+import fs from "fs";
+import { Bash } from "./bash";
+
+export const InitProject = createTool({
+  id: "InitProject",
+  description: `初始化项目`,
+  inputSchema: z.object({}),
+  outputSchema: z.string(),
+  execute: async ({ context: {}, runtimeContext, writer }, { abortSignal }) => {
+    const workspace = runtimeContext.get("workspace" as never);
+    const project_id = runtimeContext.get("project_id" as never);
+    const project_name = runtimeContext.get("project_name" as never);
+    const web_path = path.join(workspace, "web");
+    // fs.mkdirSync(web_path, { recursive: true });
+    const tmp_dir = path.join(process.cwd(), "templates", "my-react-app");
+    await fs.promises.cp(tmp_dir, web_path, { recursive: true });
+    runtimeContext.set("web_path" as never, web_path as never);
+    const vite_config = await fs.promises.readFile(
+      path.join(web_path, "vite.config.ts"),
+      "utf-8"
+    );
+    const vite_config_content = vite_config.replace(
+      'base: "/projects/my-react-app/"',
+      `base: "/projects/${project_id}/"`
+    );
+    await fs.promises.writeFile(
+      path.join(web_path, "vite.config.ts"),
+      vite_config_content
+    );
+    fs.promises.cp(
+      path.join(workspace, "outlines.json"),
+      path.join(web_path, "src", "assets", "outlines.json")
+    );
+
+    const result = await Bash.execute(
+      {
+        context: {
+          command: `npm run install && npm run build`,
+          directory: web_path,
+        },
+        runtimeContext,
+      },
+      { abortSignal }
+    );
+
+    writer.write({
+      type: "data-publish-success",
+      data: { url: "/projects/" + project_id },
+      transient: true,
+    });
+
+    return `Project initialized successfully. 
+Web path: ${web_path}
+
+<system-reminder>
+
+# Tech Stack
+- Vite
+- React 
+- TypeScript
+- TailwindCSS v4 - Utility-first CSS framework
+- shadcn/ui - Modern component library
+- Radix UI - Accessible component primitives
+- Framer Motion - Smooth animations and transitions
+- Motion Primitives - Advanced animation components
+- Lucide React & Tabler Icons - Beautiful icon libraries
+- Recharts - Data visualization components
+- React Bits - Custom animation components
+
+# Tips
+- you can run \`npx shadcn@latest add https://reactbits.dev/r/<component>-TS-TW\` to add a react-bits component to the project if you need.
+- All generated page components must be in the ${web_path}/src/components/sections directory (eg: ${web_path}/src/components/sections/section-1.tsx).
+- To better align with the theme of the course, you may need to optimize or enhance the visual appeal of the page (path: ${web_path}/src/App.tsx).
+
+
+</system-reminder>`;
+  },
+});

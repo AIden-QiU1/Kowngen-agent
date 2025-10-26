@@ -3,26 +3,103 @@ import { MastraLanguageModel } from "@mastra/core";
 import { convertToModelMessages, UIMessage } from "ai";
 import { createOpenAI } from "@ai-sdk/openai";
 import { createDeepSeek } from "@ai-sdk/deepseek";
+import { NextResponse } from "next/server";
+import { Agent } from "@mastra/core/agent";
+import { contentGenerateSystemPrompt } from "@/mastra/prompts";
+import { getModel } from "@/lib/providers";
+import { qwenImageEditTool, qwenImageTool } from "@/mastra/tools/qwen-image";
+import { WebFetchTool } from "@/mastra/tools/web-fetch";
+import { courseOutlineAgent } from "@/mastra/agents";
+import { MessageLengthLimiter } from "@/mastra/processors/compress-processor";
+import { RuntimeContext } from "@mastra/core/runtime-context";
+import { CreateProject } from "@/mastra/tools/create-project";
+import { InitProject } from "@/mastra/tools/init-project";
 export async function POST(req: Request) {
   const {
+    agentId,
     message,
     model,
     webSearch,
     threadId,
   }: {
+    agentId?: string;
     message: UIMessage[];
     model: string;
     webSearch: boolean;
     threadId: string;
   } = await req.json();
 
-  const agent = getMastra().getAgentById("agent");
-  const openai = createOpenAI({
-    baseURL: process.env.MODEL_SCOPE_BASE_URL,
-    apiKey: process.env.MODEL_SCOPE_API_KEY,
-  });
-  const chatModel = openai.chat(model);
-  agent.model = chatModel;
+  const agent = getMastra().getAgentById("GenerateCourseAgent");
+  // const workflow = getMastra().getWorkflowById("test-workflow");
+  // const openai = createOpenAI({
+  //   baseURL: process.env.MODELSCOPE_BASE_URL,
+  //   apiKey: process.env.MODELSCOPE_API_KEY,
+  // });
+
+  // const run = await workflow.createRunAsync();
+  // const stream2 = await run.streamVNext({
+  //   inputData: {
+  //     topic: message[message.length - 1].parts.find((x) => x.type == "text")
+  //       ?.text,
+  //   },
+  // });
+
+  // // for await (const chunk of stream2) {
+  // //   console.log(chunk);
+  // // }
+  // req.signal?.addEventListener("abort", () => {
+  //   console.log("abort");
+  // });
+
+  // const result2 = await await stream2.result;
+  // const user = result2.result as unknown as string;
+  // const testAgent = new Agent({
+  //   name: "content-generate-agent",
+  //   instructions: contentGenerateSystemPrompt,
+  //   model: model,
+  //   tools: {
+  //     braveSearchTool,
+  //     qwenImageTool,
+  //     qwenImageEditTool,
+  //     WebFetchTool,
+  //   },
+  //   inputProcessors: [new MessageLengthLimiter(10000)],
+  // });
+
+  // const stream3 = await testAgent.stream(
+  //   [
+  //     {
+  //       role: "user",
+  //       content: user,
+  //     },
+  //   ],
+  //   {
+  //     maxSteps: 50,
+  //     format: "aisdk",
+  //     abortSignal: req.signal,
+  //     onStepFinish: (event) => {
+  //       console.log("Step finished after", event);
+  //     },
+  //     onError: (error) => {
+  //       console.error(error);
+  //     },
+  //   }
+  // );
+  // const result3 = stream3.toUIMessageStreamResponse({
+  //   sendSources: true,
+  //   sendReasoning: true,
+  //   onFinish: ({ messages, responseMessage }) => {},
+  //   onError: (error) => {
+  //     console.log("Stream error:", error);
+  //     return "error";
+  //   },
+  // });
+  // return result3;
+
+  // return NextResponse.json(result2);
+
+  // const chatModel = openai.chat(model);
+  agent.model = model;
   //   const auth = getAuth(req as NextRequest);
   //   const { userId } = auth;
   //   const result = await (
@@ -30,10 +107,75 @@ export async function POST(req: Request) {
   //   )?.query({
   //     threadId: threadId,
   //   });
+  const runtimeContext = new RuntimeContext();
+  runtimeContext.set("model" as never, model as never);
 
+  const projectResult = await CreateProject.execute({
+    context: { project_name: "Course Outline" },
+    runtimeContext,
+  });
+
+  let todos = [];
+  if (webSearch) {
+    todos = [
+      {
+        content: "Use DeepResearchTool to research about the course",
+        status: "pending",
+        id: "1",
+      },
+      { content: "Generate course outline", status: "pending", id: "2" },
+      {
+        content: "Use InitProject Tool to Init project",
+        status: "pending",
+        id: "3",
+      },
+      { content: "Generate web to course content", status: "pending", id: "4" },
+      {
+        content: "Improve visual effects and beautify the web page(App.tsx)",
+        status: "pending",
+        id: "5",
+      },
+      {
+        content: "Use PublishProject Tool to publish the web",
+        status: "pending",
+        id: "6",
+      },
+    ];
+  } else {
+    todos = [
+      { content: "Generate course outline", status: "pending", id: "1" },
+      {
+        content: "Use InitProject Tool to Init project",
+        status: "pending",
+        id: "2",
+      },
+      { content: "Generate web to course content", status: "pending", id: "3" },
+      {
+        content: "Improve visual effects and beautify the web page(App.tsx)",
+        status: "pending",
+        id: "4",
+      },
+      {
+        content: "Use PublishProject Tool to publish the web",
+        status: "pending",
+        id: "5",
+      },
+    ];
+  }
+  message[0].parts.push({
+    type: "text",
+    text: `<system-reminder>
+Your todo list has changed. DO NOT mention this explicitly to the user. Here are the latest contents of your todo list:
+
+${JSON.stringify(todos)}. Continue on with the tasks at hand if applicable.
+</system-reminder>`,
+  });
   const messages = convertToModelMessages(message);
+
   const stream = await agent.stream(messages, {
     format: "aisdk",
+    runtimeContext: runtimeContext,
+    maxSteps: 50,
     // memory: {
     //   thread: threadId, // Use actual user/session ID
     //   resource: userId!,
@@ -50,13 +192,32 @@ export async function POST(req: Request) {
       // Persist final results to database
     },
     onStepFinish: (event) => {
-      console.log("Step finished after", event);
+      const { usage } = event;
+
+      const history = (runtimeContext.get("usage" as never) as {
+        inputTokens: number;
+        outputTokens: number;
+        totalTokens: number;
+      }) ?? { inputTokens: 0, outputTokens: 0, totalTokens: 0 };
+      history.inputTokens += usage?.inputTokens ?? 0;
+      history.outputTokens += usage?.outputTokens ?? 0;
+      history.totalTokens += usage?.totalTokens ?? 0;
+      runtimeContext.set("usage" as never, history as never);
+      const usage_rate = (usage?.totalTokens / (128 * 1000)) * 100;
+      console.log("usage rate: " + usage_rate.toFixed(2) + "%");
+
+      //console.log("Step finished after", event);
     },
     onError: (error) => {
       console.log("Stream error:", error);
     },
     onChunk: (chunk) => {
-      console.log("Stream chunk:", chunk);
+      // console.log("Stream chunk:", chunk);
+    },
+    prepareStep: (options) => {
+      console.log("Prepare step:", options);
+      options.messages;
+      return options;
     },
   });
 
@@ -66,7 +227,7 @@ export async function POST(req: Request) {
     onFinish: ({ messages, responseMessage }) => {},
     onError: (error) => {
       console.log("Stream error:", error);
-      return "error";
+      return error.message;
     },
   });
   return result;
