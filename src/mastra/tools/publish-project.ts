@@ -30,12 +30,6 @@ export const PublishProject = createTool({
       },
       { abortSignal }
     );
-    const db = await getDataSource();
-    const projects = db.getRepository(Projects);
-    const project = new Projects();
-    project.id = project_id;
-    project.name = project_name;
-    project.path = web_path;
 
     writer.write({
       type: "data-publish-success",
@@ -56,10 +50,19 @@ export const PublishProject = createTool({
         { abortSignal }
       );
       imageUrl = res.imageUrl;
-      project.cover = imageUrl;
     } catch {}
 
-    await projects.save(project);
+    try {
+      const db = await getDataSource();
+      const projects = db.getRepository(Projects);
+      const project = new Projects();
+      project.id = project_id;
+      project.name = project_name;
+      project.path = web_path;
+      project.cover = imageUrl;
+
+      await projects.save(project);
+    } catch {}
 
     return `成功`;
   },
