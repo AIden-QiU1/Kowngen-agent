@@ -68,50 +68,50 @@ ${data.sections
     console.log(user);
     return user;
 
-    const testAgent = new Agent({
-      name: "content-generate-agent",
-      instructions: contentGenerateSystemPrompt,
-      model: getModel(),
-      tools: {
-        WebSearch,
+    // const testAgent = new Agent({
+    //   name: "content-generate-agent",
+    //   instructions: contentGenerateSystemPrompt,
+    //   model: getModel(),
+    //   tools: {
+    //     WebSearch,
 
-        qwenImageEditTool,
-        WebFetchTool,
-      },
-    });
+    //     qwenImageEditTool,
+    //     WebFetchTool,
+    //   },
+    // });
 
-    const stream = await testAgent.stream(
-      [
-        {
-          role: "user",
-          content: user,
-        },
-      ],
-      {
-        onStepFinish: ({
-          text,
-          toolCalls,
-          toolResults,
-          finishReason,
-          usage,
-        }) => {
-          if (toolResults?.length > 0) {
-            for (const toolResult of toolResults) {
-              console.log(toolResult.payload.toolName);
-              console.log(toolResult.payload.args);
-              console.log(toolResult.payload.result);
-            }
-          }
-          console.log({ text, toolCalls, toolResults, finishReason, usage });
-        },
-      }
-    );
-    //const uiStream = stream.toUIMessageStream();
+    // const stream = await testAgent.stream(
+    //   [
+    //     {
+    //       role: "user",
+    //       content: user,
+    //     },
+    //   ],
+    //   {
+    //     onStepFinish: ({
+    //       text,
+    //       toolCalls,
+    //       toolResults,
+    //       finishReason,
+    //       usage,
+    //     }) => {
+    //       if (toolResults?.length > 0) {
+    //         for (const toolResult of toolResults) {
+    //           console.log(toolResult.payload.toolName);
+    //           console.log(toolResult.payload.args);
+    //           console.log(toolResult.payload.result);
+    //         }
+    //       }
+    //       console.log({ text, toolCalls, toolResults, finishReason, usage });
+    //     },
+    //   }
+    // );
+    // //const uiStream = stream.toUIMessageStream();
 
-    const res_text = await stream!.text;
-    console.log(res_text);
+    // const res_text = await stream!.text;
+    // console.log(res_text);
 
-    return res_text;
+    // return res_text;
   },
 });
 

@@ -94,7 +94,7 @@ export default function Home() {
       // Handle transient notifications
       if (dataPart.type === "data-publish-success") {
         setShowWebPreview(true);
-        let url = dataPart.data?.url;
+        let url = (dataPart.data as { url: string })?.url;
         const [base, hash = ""] = url.split("#");
         const sep = base.includes("?") ? "&" : "?";
         const stamp = `reload_ts=${Date.now()}`;

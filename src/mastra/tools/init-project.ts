@@ -18,7 +18,11 @@ export const InitProject = createTool({
     const project_name = runtimeContext.get("project_name" as never);
     const web_path = path.join(workspace, "web");
     // fs.mkdirSync(web_path, { recursive: true });
-    const tmp_dir = path.join(process.cwd(), "templates", "my-react-app");
+
+    const template_dir =
+      process.env.PROJECTS_TEMPLATE_DIR ??
+      path.join(process.cwd(), "templates");
+    const tmp_dir = path.join(template_dir, "my-react-app");
     await fs.promises.cp(tmp_dir, web_path, { recursive: true });
     runtimeContext.set("web_path" as never, web_path as never);
     const vite_config = await fs.promises.readFile(

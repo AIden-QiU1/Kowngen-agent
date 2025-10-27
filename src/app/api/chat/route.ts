@@ -195,12 +195,12 @@ ${JSON.stringify(todos)}. Continue on with the tasks at hand if applicable.
       const { usage } = event;
 
       const history = (runtimeContext.get("usage" as never) as {
-        inputTokens: number;
-        outputTokens: number;
+        // inputTokens: number;
+        // outputTokens: number;
         totalTokens: number;
       }) ?? { inputTokens: 0, outputTokens: 0, totalTokens: 0 };
-      history.inputTokens += usage?.inputTokens ?? 0;
-      history.outputTokens += usage?.outputTokens ?? 0;
+      // history.inputTokens += usage?.inputTokens ?? 0;
+      // history.outputTokens += usage?.outputTokens ?? 0;
       history.totalTokens += usage?.totalTokens ?? 0;
       runtimeContext.set("usage" as never, history as never);
       const usage_rate = (usage?.totalTokens / (128 * 1000)) * 100;
@@ -225,9 +225,9 @@ ${JSON.stringify(todos)}. Continue on with the tasks at hand if applicable.
     sendSources: true,
     sendReasoning: true,
     onFinish: ({ messages, responseMessage }) => {},
-    onError: (error) => {
+    onError: (error: Error | undefined) => {
       console.log("Stream error:", error);
-      return error.message;
+      return error?.message ?? "Unknown error";
     },
   });
   return result;

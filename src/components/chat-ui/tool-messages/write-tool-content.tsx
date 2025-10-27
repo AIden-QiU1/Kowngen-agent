@@ -18,18 +18,17 @@ export const WriteToolContent = React.forwardRef(
 
     useImperativeHandle(ref, () => ({}));
 
+    const input = part.input as { file_path: string; content: string };
+
     return (
       <>
-        <div
-          className={cn("space-y-2 overflow-hidden p-4", className)}
-          {...props}
-        >
+        <div className={cn("space-y-2 overflow-hidden p-4", className)}>
           <h4 className="font-medium text-muted-foreground text-xs p-4 tracking-wide">
-            {part.input.file_path}
+            {input?.file_path}
           </h4>
           <div className="rounded-md bg-muted/50">
             <Streamdown className="size-full [&>*:first-child]:mt-0 [&>*:last-child]:mb-0">
-              {part.input.content}
+              {input?.content}
             </Streamdown>
             {/* <CodeBlock code={part.input.content} language="text" /> */}
           </div>

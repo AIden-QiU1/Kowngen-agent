@@ -27,7 +27,7 @@ export const TodoWriteContent = React.forwardRef(
   (props: BaseToolMessageProps, ref: ForwardedRef<TodoWriteContentRef>) => {
     const { status, toolName, content, className, part } = props;
 
-    const todos = (part.input.todos ?? []) as Todo[];
+    const todos = (part.input as { todos: Todo[] })?.todos ?? [];
 
     return (
       <div className={className}>

@@ -121,15 +121,14 @@ export const qwenImageEditTool = createTool({
     aspect_ratio: z
       .enum(["1:1", "16:9", "9:16", "4:3", "3:4", "3:2", "2:3"])
       .describe("图片尺寸")
+      .optional()
       .default("1:1"),
   }),
   outputSchema: z.object({
     imageUrl: z.string().describe("生成的图片 URL"),
   }),
-  execute: async ({
-    context: { prompt, image_url, aspect_ratio },
-    runtimeContext,
-  }) => {
+  execute: async ({ context, runtimeContext }) => {
+    const { prompt, image_url, aspect_ratio } = context;
     console.log("qwen-image-edit", prompt);
     const size = getSizeByAspectRatio(aspect_ratio);
     const baseUrl =
