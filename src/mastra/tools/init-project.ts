@@ -101,6 +101,19 @@ export const InitProject = createTool({
         },
         { abortSignal }
       );
+      if (!result2.includes("\nExit Code: 0\n")) {
+        return "编译失败:\n" + result2;
+      }
+
+      await fs.promises.rm(path.join(process.env.WEBSITES_PATH, project_id), {
+        recursive: true,
+        force: true,
+      });
+      await fs.promises.cp(
+        path.join(web_path, "dist"),
+        path.join(process.env.WEBSITES_PATH, project_id),
+        { recursive: true }
+      );
 
       writer.write({
         type: "data-project-build",

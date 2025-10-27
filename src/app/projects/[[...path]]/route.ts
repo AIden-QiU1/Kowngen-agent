@@ -48,7 +48,7 @@ export async function GET(
   const { path: pathArray } = await context.params;
   const id = pathArray.shift();
   const reqPath = pathArray?.join("/") ?? "index.html";
-  let projectsDir = process.env.PROJECTS_PATH;
+  let projectsDir = process.env.WEBSITES_PATH;
 
   if (!path.isAbsolute(projectsDir)) {
     projectsDir = path.resolve(process.cwd(), projectsDir);
@@ -56,7 +56,7 @@ export async function GET(
   if (!fs.existsSync(projectsDir)) {
     await fs.promises.mkdir(projectsDir, { recursive: true });
   }
-  const distDir = path.join(projectsDir, id, "web", "dist");
+  const distDir = path.join(projectsDir, id);
   if (!fs.existsSync(distDir)) {
     return new Response("Not found", { status: 404 });
   }
