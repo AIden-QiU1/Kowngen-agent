@@ -9,6 +9,7 @@ RUN if command -v apk >/dev/null 2>&1; then \
       apt-get update && apt-get install -y --no-install-recommends bash curl && rm -rf /var/lib/apt/lists/*; \
     fi
 
+RUN npm install -g pnpm
 # 安装依赖阶段
 FROM base AS deps
 RUN if command -v apk >/dev/null 2>&1; then apk add --no-cache libc6-compat; else true; fi
@@ -31,8 +32,8 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 RUN rm -rf ./templates/my-react-app/node_modules
 RUN rm ./templates/my-react-app/package-lock.json
-RUN cd ./templates/my-react-app && npm install
-RUN rm -rf ./templates/my-react-app/node_modules
+# RUN cd ./templates/my-react-app && pnpm install
+# RUN rm -rf ./templates/my-react-app/node_modules
 
 # 构建应用
 RUN npm run build
@@ -50,9 +51,17 @@ COPY --from=builder /app/.next/standalone ./
 COPY --from=builder /app/.next/static ./.next/static
 COPY --from=builder /app/templates ./templates
 
+
+
+
 # 在运行阶段为模板安装依赖，确保容器内存在 node_modules
-RUN npm cache clean --force
-RUN cd /app/templates/my-react-app && npm install && rm -rf node_modules
+# RUN npm cache clean --force
+# RUN cd /app/templates/my-react-app && npm install
+# RUN cd /app/templates/my-react-app && zip -r node_modules.zip node_modules
+
+
+
+
 
 # 暴露端口 7860
 EXPOSE 7860

@@ -25,7 +25,7 @@ export const PublishProject = createTool({
     const project_name = runtimeContext.get("project_name" as never);
     const result = await Bash.execute(
       {
-        context: { command: `npm run build`, directory: web_path },
+        context: { command: `pnpm run build`, directory: web_path },
         runtimeContext,
       },
       { abortSignal }

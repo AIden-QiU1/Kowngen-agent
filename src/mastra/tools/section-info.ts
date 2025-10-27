@@ -25,7 +25,7 @@ export const SectionInfoTool = createTool({
     const project_id = runtimeContext.get("project_id" as never);
     const result = await Bash.execute(
       {
-        context: { command: `npm run build`, directory: web_path },
+        context: { command: `pnpm run build`, directory: web_path },
         runtimeContext,
       },
       { abortSignal }

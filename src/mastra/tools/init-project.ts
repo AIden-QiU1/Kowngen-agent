@@ -78,7 +78,7 @@ export const InitProject = createTool({
       const result = await Bash.execute(
         {
           context: {
-            command: `npm install`,
+            command: `pnpm install`,
             directory: web_path,
           },
           runtimeContext,
@@ -94,7 +94,7 @@ export const InitProject = createTool({
       const result2 = await Bash.execute(
         {
           context: {
-            command: `npm run build`,
+            command: `pnpm run build`,
             directory: web_path,
           },
           runtimeContext,
