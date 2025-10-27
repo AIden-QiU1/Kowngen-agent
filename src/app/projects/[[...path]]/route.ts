@@ -43,10 +43,11 @@ function isWithin(parent: string, child: string): boolean {
 
 export async function GET(
   _req: Request,
-  { params }: { params: { path?: string[] } }
+  context: { params: Promise<{ path?: string[] }> }
 ) {
-  const id = params.path.shift();
-  const reqPath = params.path?.join("/") ?? "index.html";
+  const { path: pathArray } = await context.params;
+  const id = pathArray.shift();
+  const reqPath = pathArray?.join("/") ?? "index.html";
   let projectsDir = process.env.PROJECTS_PATH;
 
   if (!path.isAbsolute(projectsDir)) {
