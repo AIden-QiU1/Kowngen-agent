@@ -1,7 +1,7 @@
 import { createOpenAI } from "@ai-sdk/openai";
 import { createDeepSeek } from "@ai-sdk/deepseek";
 import { LanguageModel } from "ai";
-import { db } from "@/lib/db";
+//import { db } from "@/lib/db";
 import { eq, gte, lte, and } from "drizzle-orm";
 import { globalState } from "../global";
 import { GoogleGenAI } from "@google/genai";
