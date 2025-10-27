@@ -23,7 +23,19 @@ export const InitProject = createTool({
       process.env.PROJECTS_TEMPLATE_DIR ??
       path.join(process.cwd(), "templates");
     const tmp_dir = path.join(template_dir, "my-react-app");
+
+    writer.write({
+      type: "data-project-copy",
+      data: { message: "开始复制模板" },
+      transient: true,
+    });
+
     await fs.promises.cp(tmp_dir, web_path, { recursive: true });
+    writer.write({
+      type: "data-project-copy",
+      data: { message: "模板复制完成" },
+      transient: true,
+    });
     runtimeContext.set("web_path" as never, web_path as never);
     const vite_config = await fs.promises.readFile(
       path.join(web_path, "vite.config.ts"),
@@ -42,16 +54,31 @@ export const InitProject = createTool({
       path.join(web_path, "src", "assets", "outlines.json")
     );
 
-    const result = await Bash.execute(
-      {
-        context: {
-          command: `npm run build`,
-          directory: web_path,
+    try {
+      writer.write({
+        type: "data-project-build",
+        data: { message: "开始构建项目" },
+        transient: true,
+      });
+      const result = await Bash.execute(
+        {
+          context: {
+            command: `npm run build`,
+            directory: web_path,
+          },
+          runtimeContext,
         },
-        runtimeContext,
-      },
-      { abortSignal }
-    );
+        { abortSignal }
+      );
+      writer.write({
+        type: "data-project-build",
+        data: { message: "构建项目完成" },
+        transient: true,
+      });
+      console.error("Build info:", result);
+    } catch (err) {
+      console.error("Build failed:", err);
+    }
 
     writer.write({
       type: "data-publish-success",
