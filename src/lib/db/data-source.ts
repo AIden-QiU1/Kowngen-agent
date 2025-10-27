@@ -1,7 +1,8 @@
 import "reflect-metadata";
 import { DataSource } from "typeorm";
 import { Projects } from "./schema";
-
+import path from "path";
+import fs from "fs";
 declare global {
   // 为开发热重载做缓存
   // eslint-disable-next-line no-var
@@ -14,6 +15,12 @@ const makeDataSource = () => {
     client = "postgres";
   } else if (process.env.DATABASE_URL?.startsWith("file:")) {
     client = "better-sqlite3";
+  }
+  console.log("DATABASE_URL:", process.env.DATABASE_URL);
+
+  const dir = path.dirname(process.env.DATABASE_URL);
+  if (!fs.existsSync(dir)) {
+    console.error("Database directory does not exist:", dir);
   }
 
   return new DataSource({
