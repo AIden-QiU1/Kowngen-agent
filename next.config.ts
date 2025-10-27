@@ -27,29 +27,29 @@ const nextConfig: NextConfig = {
       },
     ],
   },
-  experimental: {
-    serverComponentsExternalPackages: ["typeorm", "better-sqlite3", "pg"],
-  },
-  webpack: (config) => {
-    // 明确把以 LICENSE 结尾的文件当作纯文本资源
-    config.module.rules.push({
-      test: /LICENSE$/,
-      type: "asset/source",
-    });
+  // experimental: {
+  //   serverComponentsExternalPackages: ["typeorm", "better-sqlite3", "pg"],
+  // },
+  // webpack: (config) => {
+  //   // 明确把以 LICENSE 结尾的文件当作纯文本资源
+  //   config.module.rules.push({
+  //     test: /LICENSE$/,
+  //     type: "asset/source",
+  //   });
 
-    // 让 JS/TS 规则排除 LICENSE（如果你有自定义 JS/TS 规则）
-    for (const r of config.module.rules) {
-      if (
-        r.test?.toString().includes("tsx") ||
-        r.test?.toString().includes("jsx")
-      ) {
-        r.exclude = Array.isArray(r.exclude)
-          ? [...r.exclude, /LICENSE$/]
-          : /LICENSE$/;
-      }
-    }
-    return config;
-  },
+  //   // 让 JS/TS 规则排除 LICENSE（如果你有自定义 JS/TS 规则）
+  //   for (const r of config.module.rules) {
+  //     if (
+  //       r.test?.toString().includes("tsx") ||
+  //       r.test?.toString().includes("jsx")
+  //     ) {
+  //       r.exclude = Array.isArray(r.exclude)
+  //         ? [...r.exclude, /LICENSE$/]
+  //         : /LICENSE$/;
+  //     }
+  //   }
+  //   return config;
+  // },
 };
 
 export default nextConfig;
