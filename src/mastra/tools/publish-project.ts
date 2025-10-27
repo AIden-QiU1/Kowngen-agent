@@ -62,7 +62,9 @@ export const PublishProject = createTool({
       project.cover = imageUrl;
 
       await projects.save(project);
-    } catch {}
+    } catch (err) {
+      console.error(err);
+    }
 
     return `成功`;
   },

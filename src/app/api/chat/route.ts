@@ -1,6 +1,11 @@
 import { getMastra } from "@/mastra";
 import { MastraLanguageModel } from "@mastra/core";
-import { convertToModelMessages, UIMessage } from "ai";
+import {
+  convertToModelMessages,
+  createUIMessageStream,
+  createUIMessageStreamResponse,
+  UIMessage,
+} from "ai";
 import { createOpenAI } from "@ai-sdk/openai";
 import { createDeepSeek } from "@ai-sdk/deepseek";
 import { NextResponse } from "next/server";
@@ -131,7 +136,8 @@ export async function POST(req: Request) {
       },
       { content: "Generate web to course content", status: "pending", id: "4" },
       {
-        content: "Improve visual effects and beautify the web page(App.tsx)",
+        content:
+          "Improve visual effects and beautify the web page(App.tsx), don't use dark background",
         status: "pending",
         id: "5",
       },
@@ -151,7 +157,8 @@ export async function POST(req: Request) {
       },
       { content: "Generate web to course content", status: "pending", id: "3" },
       {
-        content: "Improve visual effects and beautify the web page(App.tsx)",
+        content:
+          "Improve visual effects and beautify the web page(App.tsx), don't use dark background",
         status: "pending",
         id: "4",
       },
@@ -221,14 +228,40 @@ ${JSON.stringify(todos)}. Continue on with the tasks at hand if applicable.
     },
   });
 
-  const result = stream.toUIMessageStreamResponse({
-    sendSources: true,
-    sendReasoning: true,
-    onFinish: ({ messages, responseMessage }) => {},
+  let heartbeat;
+  const stream_2 = await createUIMessageStream({
+    execute: async (options) => {
+      const { writer } = options;
+      heartbeat = setInterval(() => {
+        writer.write({
+          type: "data-heartbeat",
+          data: { datetime: new Date().toISOString() },
+          transient: true,
+        });
+      }, 1000 * 30);
+
+      writer.merge(stream.toUIMessageStream());
+    },
+    onFinish: ({ messages, responseMessage }) => {
+      clearInterval(heartbeat);
+    },
     onError: (error: Error | undefined) => {
       console.log("Stream error:", error);
+      clearInterval(heartbeat);
       return error?.message ?? "Unknown error";
     },
   });
-  return result;
+
+  return createUIMessageStreamResponse({ stream: stream_2 });
+
+  // const result = stream.toUIMessageStreamResponse({
+  //   sendSources: true,
+  //   sendReasoning: true,
+  //   onFinish: ({ messages, responseMessage }) => {},
+  //   onError: (error: Error | undefined) => {
+  //     console.log("Stream error:", error);
+  //     return error?.message ?? "Unknown error";
+  //   },
+  // });
+  // return result;
 }

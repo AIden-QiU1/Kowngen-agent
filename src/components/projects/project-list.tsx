@@ -6,13 +6,7 @@ import React, {
   useMemo,
   useState,
 } from "react";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Dialog,
@@ -21,14 +15,15 @@ import {
   DialogHeader,
   DialogTitle,
 } from "../ui/dialog";
-import { ScrollArea } from "../ui/scroll-area";
 import {
   WebPreview,
   WebPreviewBody,
   WebPreviewNavigation,
   WebPreviewNavigationButton,
 } from "../ai-elements/web-preview";
-import { DownloadIcon, RefreshCcwIcon } from "lucide-react";
+import { DownloadIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import Image from "next/image";
 
 export type ProjectListProps = Record<string, never>;
 
@@ -52,20 +47,33 @@ export const ProjectList = React.forwardRef(
     const [currentProject, setCurrentProject] = useState<ProjectDto | null>(
       null
     );
+    const [page, setPage] = useState<number>(1);
+    const [pageSize] = useState<number>(9);
+    const [total, setTotal] = useState<number>(0);
     useEffect(() => {
       const abortController = new AbortController();
       const load = async () => {
         setLoading(true);
         setError(null);
         try {
-          const res = await fetch("/api/projects", {
+          const params = new URLSearchParams({
+            page: String(page),
+            pageSize: String(pageSize),
+          });
+          const res = await fetch(`/api/projects?${params.toString()}`, {
             method: "GET",
             signal: abortController.signal,
             headers: { "content-type": "application/json" },
           });
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const data: { projects: ProjectDto[] } = await res.json();
+          const data: {
+            projects: ProjectDto[];
+            total: number;
+            page: number;
+            pageSize: number;
+          } = await res.json();
           setProjects(data.projects ?? []);
+          setTotal(data.total ?? 0);
         } catch (e) {
           if ((e as Error).name === "AbortError") return;
           setError((e as Error).message || "加载失败");
@@ -75,7 +83,7 @@ export const ProjectList = React.forwardRef(
       };
       load();
       return () => abortController.abort();
-    }, []);
+    }, [page, pageSize]);
 
     const content = useMemo(() => {
       if (loading) {
@@ -101,43 +109,74 @@ export const ProjectList = React.forwardRef(
       if (!projects || projects.length === 0) {
         return <></>;
       }
+      const totalPages = Math.max(1, Math.ceil(total / pageSize));
       return (
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 w-full">
-          {projects.map((p) => {
-            const created = new Date(p.createdAt);
-            const createdText = isNaN(created.getTime())
-              ? ""
-              : created.toLocaleString();
-            return (
-              <Card
-                key={p.id}
-                className="h-full w-[300px] cursor-pointer"
-                onClick={() => {
-                  setShowModal(true);
-                  setCurrentProject(p);
-                }}
-              >
-                <CardHeader>
-                  <div className="h-[180px] overflow-hidden rounded-2xl">
-                    <img src={p.cover} className="w-full" />
-                  </div>
+        <>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 w-full">
+            {projects.map((p) => {
+              const created = new Date(p.createdAt);
+              const createdText = isNaN(created.getTime())
+                ? ""
+                : created.toLocaleString();
+              return (
+                <Card
+                  key={p.id}
+                  className="h-full w-[300px] cursor-pointer"
+                  onClick={() => {
+                    setShowModal(true);
+                    setCurrentProject(p);
+                  }}
+                >
+                  <CardHeader>
+                    <div className="relative h-[180px] overflow-hidden rounded-2xl">
+                      {p.cover ? (
+                        <Image
+                          src={p.cover}
+                          alt={p.name}
+                          fill
+                          className="object-cover"
+                        />
+                      ) : null}
+                    </div>
 
-                  <CardTitle className="truncate flex flex-col gap-2">
-                    {p.name}
-                    <br />
-                    {createdText && (
-                      <div className="text-xs text-muted-foreground">
-                        创建于 {createdText}
-                      </div>
-                    )}
-                  </CardTitle>
-                </CardHeader>
-              </Card>
-            );
-          })}
-        </div>
+                    <CardTitle className="truncate flex flex-col gap-2">
+                      {p.name}
+                      <br />
+                      {createdText && (
+                        <div className="text-xs text-muted-foreground">
+                          创建于 {createdText}
+                        </div>
+                      )}
+                    </CardTitle>
+                  </CardHeader>
+                </Card>
+              );
+            })}
+          </div>
+          <div className="mt-4 flex items-center justify-center gap-2 w-full">
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={loading || page <= 1}
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
+            >
+              上一页
+            </Button>
+            <div className="text-sm text-muted-foreground px-2">
+              第 {page} / 共 {totalPages} 页（{total} 项）
+            </div>
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={loading || page >= totalPages}
+              onClick={() => setPage((p) => p + 1)}
+            >
+              下一页
+            </Button>
+          </div>
+        </>
       );
-    }, [loading, error, projects]);
+    }, [loading, error, projects, total, page, pageSize]);
 
     return (
       <>

@@ -30,13 +30,13 @@ export const InitProject = createTool({
       transient: true,
     });
 
-    const heartbeat = setInterval(() => {
-      writer.write({
-        type: "data-heartbeat",
-        data: { datetime: new Date().toISOString() },
-        transient: true,
-      });
-    }, 1000 * 30);
+    // const heartbeat = setInterval(() => {
+    //   writer.write({
+    //     type: "data-heartbeat",
+    //     data: { datetime: new Date().toISOString() },
+    //     transient: true,
+    //   });
+    // }, 1000 * 30);
 
     await fs.promises.cp(tmp_dir, web_path, { recursive: true });
     writer.write({
@@ -111,7 +111,7 @@ export const InitProject = createTool({
     } catch (err) {
       console.error("Build failed:", err);
     }
-    clearInterval(heartbeat);
+    // clearInterval(heartbeat);
     writer.write({
       type: "data-publish-success",
       data: { url: "/projects/" + project_id },

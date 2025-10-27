@@ -62,7 +62,7 @@ export default function Home() {
   const chatInputRef = useRef<ChatInputRef>(null);
   const [showWebPreview, setShowWebPreview] = useState(false);
   const [webPreviewUrl, setWebPreviewUrl] = useState<string>("");
-  const prompts = ["介绍日食", "讲述黑洞的形成过程"];
+  const prompts = ["介绍日食,请创建课程", "讲述黑洞的形成过程,请创建课程"];
   const {
     messages,
     setMessages,

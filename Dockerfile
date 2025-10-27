@@ -29,6 +29,10 @@ WORKDIR /app
 # 从依赖阶段复制 node_modules
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
+RUN rm -rf ./templates/my-react-app/node_modules
+RUN rm ./templates/my-react-app/package-lock.json
+RUN cd ./templates/my-react-app && npm install
+
 
 # 构建应用
 RUN npm run build
@@ -48,9 +52,9 @@ COPY --from=builder /app/templates ./templates
 
 # 在运行阶段为模板安装依赖，确保容器内存在 node_modules
 # RUN cd templates/my-react-app && npm install
-RUN rm -rf /app/templates/my-react-app/node_modules
-RUN rm -rf /app/templates/my-react-app/package-lock.json
-RUN cd /app/templates/my-react-app && npm install
+# RUN rm -rf /app/templates/my-react-app/node_modules
+# RUN rm /app/templates/my-react-app/package-lock.json
+# RUN cd /app/templates/my-react-app && npm install
 
 
 # 暴露端口 7860
