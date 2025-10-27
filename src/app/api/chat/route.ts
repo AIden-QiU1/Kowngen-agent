@@ -182,7 +182,7 @@ ${JSON.stringify(todos)}. Continue on with the tasks at hand if applicable.
   const stream = await agent.stream(messages, {
     format: "aisdk",
     runtimeContext: runtimeContext,
-    maxSteps: 50,
+    maxSteps: 60,
     // memory: {
     //   thread: threadId, // Use actual user/session ID
     //   resource: userId!,
