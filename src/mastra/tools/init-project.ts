@@ -71,7 +71,7 @@ export const InitProject = createTool({
       const result = await Bash.execute(
         {
           context: {
-            command: `npm install && npm run build`,
+            command: `npm install --registry=https://registry.npmmirror.com && npm run build`,
             directory: web_path,
           },
           runtimeContext,
@@ -110,10 +110,8 @@ Web path: ${web_path}
 - Motion Primitives - Advanced animation components
 - Lucide React & Tabler Icons - Beautiful icon libraries
 - Recharts - Data visualization components
-- React Bits - Custom animation components
 
 # Tips
-- you can run \`npx shadcn@latest add https://reactbits.dev/r/<component>-TS-TW\` to add a react-bits component to the project if you need.
 - All generated page components must be in the ${web_path}/src/components/sections directory (eg: ${web_path}/src/components/sections/section-1.tsx).
 - To better align with the theme of the course, you may need to optimize or enhance the visual appeal of the page (path: ${web_path}/src/App.tsx).
 
