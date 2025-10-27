@@ -30,14 +30,17 @@ import {
   ArrowLeftIcon,
   ArrowRightIcon,
   CheckCircle2Icon,
+  CircleStop,
   CircleX,
   CopyIcon,
   DownloadIcon,
   ExternalLinkIcon,
+  HomeIcon,
   Loader,
   Maximize2Icon,
   MousePointerClickIcon,
   RefreshCcwIcon,
+  Trash2,
 } from "lucide-react";
 import { Fragment, useEffect, useRef, useState } from "react";
 import Image from "next/image";
@@ -154,6 +157,7 @@ export default function Home() {
   const handleAbort = () => {
     console.log("handleAbort");
     stop();
+    setMessages([]);
   };
 
   return (
@@ -322,29 +326,45 @@ export default function Home() {
             <ConversationScrollButton />
           </Conversation>
         )}
-        <ChatInput
-          showModelSelect
-          showWebSearch
-          ref={chatInputRef}
-          input={input}
-          setInput={setInput}
-          onSubmit={handleSubmit}
-          onAbort={handleAbort}
-          status={status}
-        ></ChatInput>
+
         {messages.length == 0 && (
-          <div className="flex flex-wrap gap-2 w-full mt-4">
-            <Suggestions>
-              {prompts.map((prompt) => (
-                <Suggestion
-                  key={prompt}
-                  suggestion={prompt}
-                  onClick={() => setInput(prompt)}
-                />
-              ))}
-            </Suggestions>
-          </div>
+          <>
+            <ChatInput
+              showModelSelect
+              showWebSearch
+              ref={chatInputRef}
+              input={input}
+              setInput={setInput}
+              onSubmit={handleSubmit}
+              onAbort={handleAbort}
+              status={status}
+            ></ChatInput>
+            <div className="flex flex-wrap gap-2 w-full mt-4">
+              <Suggestions>
+                {prompts.map((prompt) => (
+                  <Suggestion
+                    key={prompt}
+                    suggestion={prompt}
+                    onClick={() => setInput(prompt)}
+                  />
+                ))}
+              </Suggestions>
+            </div>
+          </>
         )}
+        {status == "streaming" && (
+          <Button variant="destructive" onClick={handleAbort}>
+            <CircleStop />
+            停止
+          </Button>
+        )}
+        {(status == "error" || status == "ready") && messages.length > 0 && (
+          <Button onClick={handleAbort}>
+            <HomeIcon />
+            主页
+          </Button>
+        )}
+
         {/* <Button
           onClick={() => {
             setWebPreviewUrl("https://www.baidu.com");
