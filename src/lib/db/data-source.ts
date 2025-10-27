@@ -19,14 +19,16 @@ const makeDataSource = () => {
   console.log("DATABASE_URL:", process.env.DATABASE_URL);
 
   const dir = path.dirname(process.env.DATABASE_URL);
+  let DATABASE_URL = process.env.DATABASE_URL;
   if (!fs.existsSync(dir)) {
     console.error("Database directory does not exist:", dir);
+    DATABASE_URL = "file:dev.db";
   }
 
   return new DataSource({
     type: client as "better-sqlite3" | "postgres",
     // url: process.env.DATABASE_URL ?? ":memory:",
-    database: process.env.DATABASE_URL?.replace("file:", "") ?? "dev.db",
+    database: DATABASE_URL?.replace("file:", "") ?? "dev.db",
     // SQLite 示例：
     // type: "sqlite",
     // database: process.env.DATABASE_URL?.replace("file:", "") ?? "dev.db",
