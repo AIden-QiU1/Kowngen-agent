@@ -8,7 +8,7 @@ import { Agent } from "@mastra/core/agent";
 import { contentGenerateSystemPrompt } from "../prompts";
 import { WebSearch } from "../tools/web-search";
 import { wikipediaTool } from "../tools/wiki";
-import { qwenImageEditTool, qwenImageTool } from "../tools/qwen-image";
+import { qwenImageEditTool } from "../tools/qwen-image";
 import { mcpClient } from "../mcp/mcp-client";
 import { WebFetchTool } from "../tools/web-fetch";
 
@@ -74,7 +74,7 @@ ${data.sections
       model: getModel(),
       tools: {
         WebSearch,
-        qwenImageTool,
+
         qwenImageEditTool,
         WebFetchTool,
       },

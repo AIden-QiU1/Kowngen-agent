@@ -7,7 +7,7 @@ import { NextResponse } from "next/server";
 import { Agent } from "@mastra/core/agent";
 import { contentGenerateSystemPrompt } from "@/mastra/prompts";
 import { getModel } from "@/lib/providers";
-import { qwenImageEditTool, qwenImageTool } from "@/mastra/tools/qwen-image";
+import { qwenImageEditTool } from "@/mastra/tools/qwen-image";
 import { WebFetchTool } from "@/mastra/tools/web-fetch";
 import { courseOutlineAgent } from "@/mastra/agents";
 import { MessageLengthLimiter } from "@/mastra/processors/compress-processor";
