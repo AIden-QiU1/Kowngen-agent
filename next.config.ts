@@ -27,9 +27,9 @@ const nextConfig: NextConfig = {
       },
     ],
   },
-  // experimental: {
-  //   serverComponentsExternalPackages: ["typeorm", "better-sqlite3", "pg"],
-  // },
+  experimental: {
+    serverComponentsExternalPackages: ["typeorm", "better-sqlite3", "pg"],
+  },
   // webpack: (config) => {
   //   // 明确把以 LICENSE 结尾的文件当作纯文本资源
   //   config.module.rules.push({

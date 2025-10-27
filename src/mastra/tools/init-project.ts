@@ -68,16 +68,40 @@ export const InitProject = createTool({
         data: { message: "开始构建项目" },
         transient: true,
       });
+
+      if (fs.existsSync(path.join(web_path, "node_modules"))) {
+        await fs.promises.rmdir(path.join(web_path, "node_modules"), {
+          recursive: true,
+        });
+      }
+
       const result = await Bash.execute(
         {
           context: {
-            command: `npm install --registry=https://registry.npmmirror.com && npm run build`,
+            command: `npm install --registry=https://registry.npmmirror.com`,
             directory: web_path,
           },
           runtimeContext,
         },
         { abortSignal }
       );
+      writer.write({
+        type: "data-project-install-success",
+        data: { message: "安装依赖完成" },
+        transient: true,
+      });
+
+      const result2 = await Bash.execute(
+        {
+          context: {
+            command: `npm run build`,
+            directory: web_path,
+          },
+          runtimeContext,
+        },
+        { abortSignal }
+      );
+
       writer.write({
         type: "data-project-build",
         data: { message: "构建项目完成" },

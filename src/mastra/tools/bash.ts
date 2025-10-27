@@ -187,11 +187,15 @@ Output: Creates directory 'foo'`),
     //   return `Command running in background with ID: ${bash_id}`;
     // }
 
+    console.log("Run Bash: ", context.command);
+    console.log("Run Bash in directory: ", directory);
+
     const { shell, tempFilePath, command } = createShell(
       context.command,
       cwd,
       timeout
     );
+    console.log(tempFilePath, command);
 
     let exited = false;
     let stdout = "";
@@ -200,6 +204,7 @@ Output: Creates directory 'foo'`),
 
     const appendOutput = (str: string) => {
       output += str;
+      console.log(str);
     };
 
     shell.stdout.on("data", (data: Buffer) => {
@@ -371,7 +376,7 @@ const createShell = (input_command: string, cwd?: string, timeout?: number) => {
       })
     : spawn("bash", ["-c", _command], {
         stdio: ["ignore", "pipe", "pipe"],
-        detached: true, // ensure subprocess starts its own process group (esp. in Linux)
+        // detached: true, // ensure subprocess starts its own process group (esp. in Linux)
         cwd: cwd,
         timeout: timeout,
         env: {

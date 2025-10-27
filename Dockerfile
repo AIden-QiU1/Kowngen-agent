@@ -1,12 +1,17 @@
 # 使用 Node.js 20 官方镜像（使用国内镜像加速）
 # 可选方案：使用 dockerproxy 镜像代理
-FROM docker.m.daocloud.io/library/node:20-alpine AS base
-# 或者使用阿里云镜像（取消下面一行的注释）
-# FROM registry.cn-hangzhou.aliyuncs.com/acs/node:20-alpine AS base
+FROM docker.m.daocloud.io/library/node:20 AS base
+
+# 安装 bash 和 curl（兼容 Alpine/Debian）
+RUN if command -v apk >/dev/null 2>&1; then \
+      apk add --no-cache bash curl; \
+    else \
+      apt-get update && apt-get install -y --no-install-recommends bash curl && rm -rf /var/lib/apt/lists/*; \
+    fi
 
 # 安装依赖阶段
 FROM base AS deps
-RUN apk add --no-cache libc6-compat
+RUN if command -v apk >/dev/null 2>&1; then apk add --no-cache libc6-compat; else true; fi
 WORKDIR /app
 
 # 配置 npm 使用淘宝镜像加速
@@ -43,6 +48,10 @@ COPY --from=builder /app/templates ./templates
 
 # 在运行阶段为模板安装依赖，确保容器内存在 node_modules
 # RUN cd templates/my-react-app && npm install
+RUN rm -rf /app/templates/my-react-app/node_modules
+RUN rm -rf /app/templates/my-react-app/package-lock.json
+RUN cd /app/templates/my-react-app && npm install
+
 
 # 暴露端口 7860
 EXPOSE 7860
