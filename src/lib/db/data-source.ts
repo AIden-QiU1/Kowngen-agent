@@ -35,7 +35,7 @@ const makeDataSource = () => {
     // SQLite 示例：
     // type: "sqlite",
     // database: process.env.DATABASE_URL?.replace("file:", "") ?? "dev.db",
-    synchronize: process.env.NODE_ENV !== "production", // 仅开发环境方便起见；生产请改为 false 并用 migrations
+    synchronize: true, //process.env.NODE_ENV !== "production", // 仅开发环境方便起见；生产请改为 false 并用 migrations
     logging: true,
     entities: [Projects],
     migrations: ["src/lib/db/migrations/*.{ts,js}"],
