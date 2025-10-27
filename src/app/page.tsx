@@ -158,6 +158,7 @@ export default function Home() {
     console.log("handleAbort");
     stop();
     setMessages([]);
+    setShowWebPreview(false);
   };
 
   return (
