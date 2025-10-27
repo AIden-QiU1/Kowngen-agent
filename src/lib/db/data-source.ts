@@ -18,17 +18,20 @@ const makeDataSource = () => {
   }
   console.log("DATABASE_URL:", process.env.DATABASE_URL);
 
-  const dir = path.dirname(process.env.DATABASE_URL);
   let DATABASE_URL = process.env.DATABASE_URL;
-  if (!fs.existsSync(dir)) {
-    console.error("Database directory does not exist:", dir);
-    DATABASE_URL = "file:dev.db";
+  if (client == "better-sqlite3") {
+    DATABASE_URL = process.env.DATABASE_URL?.replace("file:", "");
+    const dir = path.dirname(DATABASE_URL);
+    if (!fs.existsSync(dir)) {
+      console.error("Database directory does not exist:", dir);
+      DATABASE_URL = "./dev.db";
+    }
   }
 
   return new DataSource({
     type: client as "better-sqlite3" | "postgres",
     // url: process.env.DATABASE_URL ?? ":memory:",
-    database: DATABASE_URL?.replace("file:", "") ?? "dev.db",
+    database: DATABASE_URL ?? "dev.db",
     // SQLite 示例：
     // type: "sqlite",
     // database: process.env.DATABASE_URL?.replace("file:", "") ?? "dev.db",
@@ -43,8 +46,15 @@ export const getDataSource = async () => {
   if (!global.__datasource) {
     global.__datasource = makeDataSource();
   }
+  console.log("正在初始化");
   if (!global.__datasource.isInitialized) {
-    await global.__datasource.initialize();
+    try {
+      await global.__datasource.initialize();
+      console.log("初始化成功");
+    } catch (err) {
+      console.error("初始化失败:", err);
+    }
   }
+  console.log("初始化结束");
   return global.__datasource;
 };
