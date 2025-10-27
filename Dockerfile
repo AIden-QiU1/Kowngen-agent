@@ -30,8 +30,8 @@ WORKDIR /app
 # 从依赖阶段复制 node_modules
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-RUN rm -rf ./templates/my-react-app/node_modules
-RUN rm ./templates/my-react-app/package-lock.json
+# RUN rm -rf ./templates/my-react-app/node_modules
+# RUN rm ./templates/my-react-app/package-lock.json
 # RUN cd ./templates/my-react-app && pnpm install
 # RUN rm -rf ./templates/my-react-app/node_modules
 
