@@ -78,7 +78,7 @@ export const InitProject = createTool({
       const result = await Bash.execute(
         {
           context: {
-            command: `npm install --registry=https://registry.npmmirror.com`,
+            command: `npm install`,
             directory: web_path,
           },
           runtimeContext,
