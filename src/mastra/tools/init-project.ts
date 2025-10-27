@@ -57,7 +57,7 @@ export const InitProject = createTool({
       path.join(web_path, "vite.config.ts"),
       vite_config_content
     );
-    fs.promises.cp(
+    await fs.promises.copyFile(
       path.join(workspace, "outlines.json"),
       path.join(web_path, "src", "assets", "outlines.json")
     );

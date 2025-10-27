@@ -32,7 +32,7 @@ COPY . .
 RUN rm -rf ./templates/my-react-app/node_modules
 RUN rm ./templates/my-react-app/package-lock.json
 RUN cd ./templates/my-react-app && npm install
-
+RUN rm -rf ./templates/my-react-app/node_modules
 
 # 构建应用
 RUN npm run build
