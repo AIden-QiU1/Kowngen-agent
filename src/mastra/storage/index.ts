@@ -1,5 +1,5 @@
 import { PgVector, PostgresStore } from "@mastra/pg";
-import { LibSQLStore, LibSQLVector } from "@mastra/libsql";
+//import { LibSQLStore, LibSQLVector } from "@mastra/libsql";
 import { MastraVector } from "@mastra/core/vector";
 
 export const getStorage = () => {
@@ -8,13 +8,14 @@ export const getStorage = () => {
       connectionString: process.env.DATABASE_URL!,
     });
   } else if (process.env.DATABASE_URL.startsWith("file:")) {
-    return new LibSQLStore({
-      url: process.env.DATABASE_URL!,
-    });
+    // return new LibSQLStore({
+    //   url: process.env.DATABASE_URL!,
+    // });
   }
-  return new LibSQLStore({
-    url: ":memory:",
-  });
+  return undefined;
+  // return new LibSQLStore({
+  //   url: ":memory:",
+  // });
 };
 
 export const getVectorStore = () => {
@@ -23,11 +24,13 @@ export const getVectorStore = () => {
       connectionString: process.env.DATABASE_URL!,
     });
   } else if (process.env.DATABASE_URL.startsWith("file:")) {
-    return new LibSQLVector({
-      connectionUrl: process.env.DATABASE_URL!,
-    });
+    return undefined;
+    // return new LibSQLVector({
+    //   connectionUrl: process.env.DATABASE_URL!,
+    // });
   }
-  return new LibSQLVector({
-    connectionUrl: ":memory:",
-  });
+  return undefined;
+  // return new LibSQLVector({
+  //   connectionUrl: ":memory:",
+  // });
 };
