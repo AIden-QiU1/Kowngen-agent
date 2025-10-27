@@ -36,7 +36,7 @@ const makeDataSource = () => {
     // type: "sqlite",
     // database: process.env.DATABASE_URL?.replace("file:", "") ?? "dev.db",
     synchronize: process.env.NODE_ENV !== "production", // 仅开发环境方便起见；生产请改为 false 并用 migrations
-    logging: process.env.NODE_ENV !== "production",
+    logging: true,
     entities: [Projects],
     migrations: ["src/lib/db/migrations/*.{ts,js}"],
   });
@@ -46,7 +46,7 @@ export const getDataSource = async () => {
   if (!global.__datasource) {
     global.__datasource = makeDataSource();
   }
-  console.log("正在初始化");
+  //console.log("正在初始化");
   if (!global.__datasource.isInitialized) {
     try {
       await global.__datasource.initialize();
@@ -55,6 +55,6 @@ export const getDataSource = async () => {
       console.error("初始化失败:", err);
     }
   }
-  console.log("初始化结束");
+  //console.log("初始化结束");
   return global.__datasource;
 };
