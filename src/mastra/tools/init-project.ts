@@ -45,7 +45,7 @@ export const InitProject = createTool({
     const result = await Bash.execute(
       {
         context: {
-          command: `npm install && npm run build`,
+          command: `npm run build`,
           directory: web_path,
         },
         runtimeContext,

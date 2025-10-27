@@ -50,6 +50,10 @@ export const getDataSource = async () => {
   if (!global.__datasource.isInitialized) {
     try {
       await global.__datasource.initialize();
+      console.log(
+        "Entities:",
+        global.__datasource.entityMetadatas.map((e) => e.name)
+      );
       console.log("初始化成功");
     } catch (err) {
       console.error("初始化失败:", err);
