@@ -38,7 +38,11 @@ import React from "react";
 import { ChatModelSelect } from "./chat-model-select";
 
 export type ChatInputProps = Omit<PromptInputProps, "onSubmit"> & {
-  onSubmit?: (e: PromptInputMessage, model?: string, options?: { webSearch?: boolean }) => void;
+  onSubmit?: (
+    e: PromptInputMessage,
+    model?: string,
+    options?: { webSearch?: boolean }
+  ) => void;
   status?: ChatStatus;
   className?: string;
   input?: string;
@@ -52,6 +56,7 @@ export type ChatInputProps = Omit<PromptInputProps, "onSubmit"> & {
 
 export interface ChatInputRef {
   attachmentsClear: () => void;
+  setModel: (model: string) => void;
 }
 
 export const ChatInput = React.forwardRef<ChatInputRef, ChatInputProps>(
@@ -75,12 +80,15 @@ export const ChatInput = React.forwardRef<ChatInputRef, ChatInputProps>(
     const [useMicrophone, setUseMicrophone] = useState<boolean>(false);
 
     // useEffect(() => {
-    //   setModel(defaultModel ?? models[0].id);
+    //   setModel(defaultModel);
     // }, [defaultModel]);
 
     useImperativeHandle(ref, () => ({
       attachmentsClear: () => {
         attachmentRef.current?.clear();
+      },
+      setModel: (model: string) => {
+        setModel(model);
       },
     }));
 

@@ -33,8 +33,10 @@ export async function POST(req: Request) {
     webSearch: boolean;
     threadId: string;
   } = await req.json();
-
+  const apiKey = req.headers.get("API_KEY");
+  const provider = req.headers.get("PROVIDER");
   const agent = getMastra().getAgentById("GenerateCourseAgent");
+
   // const workflow = getMastra().getWorkflowById("test-workflow");
   // const openai = createOpenAI({
   //   baseURL: process.env.MODELSCOPE_BASE_URL,
@@ -105,6 +107,22 @@ export async function POST(req: Request) {
 
   // const chatModel = openai.chat(model);
   agent.model = model;
+  if (provider && apiKey) {
+    if (provider === "modelscope") {
+      agent.model = {
+        url: "https://api-inference.modelscope.cn/v1",
+        id: model as `${string}/${string}`,
+        apiKey: apiKey,
+      };
+    } else if (provider === "zhipuai") {
+      agent.model = {
+        url: "https://open.bigmodel.cn/api/paas/v4",
+        id: model as `${string}/${string}`,
+        apiKey: apiKey,
+      };
+    }
+  }
+
   //   const auth = getAuth(req as NextRequest);
   //   const { userId } = auth;
   //   const result = await (

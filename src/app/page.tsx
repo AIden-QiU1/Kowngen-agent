@@ -59,12 +59,19 @@ import {
   WebPreviewUrl,
 } from "@/components/ai-elements/web-preview";
 import { ProjectList } from "@/components/projects/project-list";
+import ApiModal from "@/components/modelspoce/api-modal";
 
 export default function Home() {
   const [input, setInput] = useState("");
   const chatInputRef = useRef<ChatInputRef>(null);
   const [showWebPreview, setShowWebPreview] = useState(false);
   const [webPreviewUrl, setWebPreviewUrl] = useState<string>("");
+  const [showApiModal, setShowApiModal] = useState(false);
+
+  const [apiInfo, setApiInfo] = useState<{ apiKey: string; provider: string }>({
+    apiKey: "",
+    provider: "modelscope",
+  });
   const prompts = ["介绍日食,请创建课程", "讲述黑洞的形成过程,请创建课程"];
   const {
     messages,
@@ -112,7 +119,11 @@ export default function Home() {
     },
   });
 
-  const handleSubmit = async (message: PromptInputMessage, model?: string, options?: { webSearch?: boolean }) => {
+  const handleSubmit = async (
+    message: PromptInputMessage,
+    model?: string,
+    options?: { webSearch?: boolean }
+  ) => {
     const hasText = Boolean(message.text);
     const hasAttachments = Boolean(message.files?.length);
 
@@ -149,6 +160,10 @@ export default function Home() {
           model: model,
           webSearch: options?.webSearch,
         },
+        headers: {
+          PROVIDER: apiInfo.provider,
+          API_KEY: apiInfo.apiKey,
+        },
       }
     );
     setInput("");
@@ -173,8 +188,9 @@ export default function Home() {
         {JSON.stringify(messages, null, 2)}
       </pre> */}
       <div
-        className={`min-w-[400px] ${showWebPreview ? "" : "w-[80vw]"
-          } pl-4 h-screen flex flex-col items-center justify-center `}
+        className={`min-w-[400px] ${
+          showWebPreview ? "" : "w-[80vw]"
+        } pl-4 h-screen flex flex-col items-center justify-center `}
       >
         {messages.length == 0 && (
           <div className="max-w-screen-lg text-center w-full mb-4">
@@ -255,10 +271,11 @@ export default function Home() {
                           return (
                             <div
                               key={`${message.id}-image-${i}`}
-                              className={`w-full flex ${message.role == "user"
-                                ? "items-end justify-end"
-                                : ""
-                                }`}
+                              className={`w-full flex ${
+                                message.role == "user"
+                                  ? "items-end justify-end"
+                                  : ""
+                              }`}
                             >
                               <Image
                                 src={part.url}
@@ -276,10 +293,11 @@ export default function Home() {
                               width={500}
                               height={600}
                               title={`pdf-${i}`}
-                              className={`w-full flex ${message.role == "user"
-                                ? "items-end justify-end"
-                                : ""
-                                }`}
+                              className={`w-full flex ${
+                                message.role == "user"
+                                  ? "items-end justify-end"
+                                  : ""
+                              }`}
                             />
                           );
                         } else return null;
@@ -328,6 +346,15 @@ export default function Home() {
 
         {messages.length == 0 && (
           <>
+            <Alert className="mb-3">
+              <AlertTitle className="font-extrabold">
+                由于默认为共用的ApiKey会出现 Many Requests
+                问题，请自行设置ApiKey，推荐使用GLM-4.6模型{" "}
+                <Button variant="link" onClick={() => setShowApiModal(true)}>
+                  点击设置
+                </Button>
+              </AlertTitle>
+            </Alert>
             <ChatInput
               showModelSelect
               showWebSearch
@@ -372,9 +399,23 @@ export default function Home() {
           {showWebPreview ? "Hide Web Preview" : "Show Web Preview"}
         </Button> */}
       </div>
+      <ApiModal
+        open={showApiModal}
+        onOpenChange={setShowApiModal}
+        onSubmit={(data) => {
+          setApiInfo(data);
+          if (data.provider === "modelscope") {
+            chatInputRef.current?.setModel("modelscope/ZhipuAI/GLM-4.6");
+          } else if (data.provider === "zhipuai") {
+            chatInputRef.current?.setModel("zhipuai/glm-4.6");
+          }
+        }}
+      />
+
       <div
-        className={`flex-1 h-full p-4 ${showWebPreview ? "w-[80vw]" : "hidden"
-          }`}
+        className={`flex-1 h-full p-4 ${
+          showWebPreview ? "w-[80vw]" : "hidden"
+        }`}
       >
         <WebPreview
           defaultUrl="/"
