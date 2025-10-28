@@ -38,7 +38,7 @@ import React from "react";
 import { ChatModelSelect } from "./chat-model-select";
 
 export type ChatInputProps = Omit<PromptInputProps, "onSubmit"> & {
-  onSubmit?: (e: PromptInputMessage, model?: string) => void;
+  onSubmit?: (e: PromptInputMessage, model?: string, options?: { webSearch?: boolean }) => void;
   status?: ChatStatus;
   className?: string;
   input?: string;
@@ -91,7 +91,7 @@ export const ChatInput = React.forwardRef<ChatInputRef, ChatInputProps>(
     };
     return (
       <PromptInput
-        onSubmit={(e) => onSubmit(e, model)}
+        onSubmit={(e) => onSubmit(e, model, { webSearch })}
         className={cn("flex flex-col relative", className)}
         globalDrop
         multiple

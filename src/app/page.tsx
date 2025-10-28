@@ -112,7 +112,7 @@ export default function Home() {
     },
   });
 
-  const handleSubmit = async (message: PromptInputMessage, model?: string) => {
+  const handleSubmit = async (message: PromptInputMessage, model?: string, options?: { webSearch?: boolean }) => {
     const hasText = Boolean(message.text);
     const hasAttachments = Boolean(message.files?.length);
 
@@ -147,6 +147,7 @@ export default function Home() {
       {
         body: {
           model: model,
+          webSearch: options?.webSearch,
         },
       }
     );
@@ -172,9 +173,8 @@ export default function Home() {
         {JSON.stringify(messages, null, 2)}
       </pre> */}
       <div
-        className={`min-w-[400px] ${
-          showWebPreview ? "" : "w-[80vw]"
-        } pl-4 h-screen flex flex-col items-center justify-center `}
+        className={`min-w-[400px] ${showWebPreview ? "" : "w-[80vw]"
+          } pl-4 h-screen flex flex-col items-center justify-center `}
       >
         {messages.length == 0 && (
           <div className="max-w-screen-lg text-center w-full mb-4">
@@ -255,11 +255,10 @@ export default function Home() {
                           return (
                             <div
                               key={`${message.id}-image-${i}`}
-                              className={`w-full flex ${
-                                message.role == "user"
-                                  ? "items-end justify-end"
-                                  : ""
-                              }`}
+                              className={`w-full flex ${message.role == "user"
+                                ? "items-end justify-end"
+                                : ""
+                                }`}
                             >
                               <Image
                                 src={part.url}
@@ -277,11 +276,10 @@ export default function Home() {
                               width={500}
                               height={600}
                               title={`pdf-${i}`}
-                              className={`w-full flex ${
-                                message.role == "user"
-                                  ? "items-end justify-end"
-                                  : ""
-                              }`}
+                              className={`w-full flex ${message.role == "user"
+                                ? "items-end justify-end"
+                                : ""
+                                }`}
                             />
                           );
                         } else return null;
@@ -375,9 +373,8 @@ export default function Home() {
         </Button> */}
       </div>
       <div
-        className={`flex-1 h-full p-4 ${
-          showWebPreview ? "w-[80vw]" : "hidden"
-        }`}
+        className={`flex-1 h-full p-4 ${showWebPreview ? "w-[80vw]" : "hidden"
+          }`}
       >
         <WebPreview
           defaultUrl="/"
