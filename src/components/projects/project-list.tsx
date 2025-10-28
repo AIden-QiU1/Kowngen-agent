@@ -48,7 +48,7 @@ export const ProjectList = React.forwardRef(
       null
     );
     const [page, setPage] = useState<number>(1);
-    const [pageSize] = useState<number>(9);
+    const [pageSize] = useState<number>(6);
     const [total, setTotal] = useState<number>(0);
     useEffect(() => {
       const abortController = new AbortController();
