@@ -146,6 +146,7 @@ export const ProjectList = React.forwardRef(
                       {createdText && (
                         <div className="text-xs text-muted-foreground">
                           创建于 {createdText}
+                          <br></br>
                           {p.model && <small>@{p.model}</small>}
                         </div>
                       )}
