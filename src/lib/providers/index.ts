@@ -140,6 +140,19 @@ export async function getProviders(): Promise<Provider[]> {
       name: "Anthropic",
     });
   }
+
+  if (process.env.WQ_API_KEY && process.env.WQ_MODEL_ID) {
+    provides.push({
+      id: "wanqing",
+      name: "WANQING",
+      models: [
+        {
+          id: "KAT-Coder-Pro-V1",
+          name: "KAT-Coder-Pro-V1",
+        },
+      ],
+    });
+  }
   if (process.env.GOOGLE_GENERATIVE_AI_API_KEY) {
     let models = [];
     if (globalState.cache.has("google-models")) {

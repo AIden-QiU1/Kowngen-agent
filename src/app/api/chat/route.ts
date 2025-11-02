@@ -6,7 +6,7 @@ import {
   createUIMessageStreamResponse,
   UIMessage,
 } from "ai";
-import { createOpenAI } from "@ai-sdk/openai";
+import { createOpenAI, openai } from "@ai-sdk/openai";
 import { createDeepSeek } from "@ai-sdk/deepseek";
 import { NextResponse } from "next/server";
 import { Agent } from "@mastra/core/agent";
@@ -123,6 +123,12 @@ export async function POST(req: Request) {
     }
   }
 
+  if (model.toLowerCase().startsWith("wanqing/")) {
+    agent.model = createOpenAI({
+      apiKey: process.env.WQ_API_KEY,
+      baseURL: "https://wanqing.streamlakeapi.com/api/gateway/v1/endpoints",
+    }).chat(process.env.WQ_MODEL_ID);
+  }
   //   const auth = getAuth(req as NextRequest);
   //   const { userId } = auth;
   //   const result = await (
@@ -152,7 +158,11 @@ export async function POST(req: Request) {
         status: "pending",
         id: "3",
       },
-      { content: "Generate web to course content", status: "pending", id: "4" },
+      {
+        content: "Generate web to course content",
+        status: "pending",
+        id: "4",
+      },
       {
         content:
           "Improve visual effects and beautify the web page(App.tsx), don't use dark background",
@@ -173,7 +183,11 @@ export async function POST(req: Request) {
         status: "pending",
         id: "2",
       },
-      { content: "Generate web to course content", status: "pending", id: "3" },
+      {
+        content: "Generate web to course content",
+        status: "pending",
+        id: "3",
+      },
       {
         content:
           "Improve visual effects and beautify the web page(App.tsx), don't use dark background",

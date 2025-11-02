@@ -74,6 +74,7 @@ export const PublishProject = createTool({
       project.name = project_name;
       project.path = web_path;
       project.cover = imageUrl;
+      project.model = runtimeContext.get("model" as never);
 
       await projects.save(project);
     } catch (err) {

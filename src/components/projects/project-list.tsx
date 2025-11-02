@@ -21,7 +21,7 @@ import {
   WebPreviewNavigation,
   WebPreviewNavigationButton,
 } from "../ai-elements/web-preview";
-import { DownloadIcon } from "lucide-react";
+import { DownloadIcon, ExternalLinkIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Image from "next/image";
 
@@ -33,7 +33,8 @@ interface ProjectDto {
   id: string;
   name: string;
   cover?: string | null;
-  createdAt: string; // serialized ISO string from API
+  createdAt: string;
+  model?: string;
 }
 
 export const ProjectList = React.forwardRef(
@@ -117,7 +118,7 @@ export const ProjectList = React.forwardRef(
               const created = new Date(p.createdAt);
               const createdText = isNaN(created.getTime())
                 ? ""
-                : created.toLocaleString();
+                : created.toLocaleString().split(" ")[0];
               return (
                 <Card
                   key={p.id}
@@ -145,6 +146,7 @@ export const ProjectList = React.forwardRef(
                       {createdText && (
                         <div className="text-xs text-muted-foreground">
                           创建于 {createdText}
+                          {p.model && <small>@{p.model}</small>}
                         </div>
                       )}
                     </CardTitle>
@@ -234,11 +236,23 @@ export const ProjectList = React.forwardRef(
             >
               <ExternalLinkIcon className="size-4" />
             </WebPreviewNavigationButton> */}
-                    <WebPreviewNavigationButton
+                    {/* <WebPreviewNavigationButton
                       tooltip="Download"
                       onClick={() => console.log("Download")}
                     >
                       <DownloadIcon className="size-4" />
+                    </WebPreviewNavigationButton> */}
+                    <WebPreviewNavigationButton
+                      tooltip="Open in new tab"
+                      onClick={() => {
+                        setShowModal(false);
+                        window.open(
+                          `/projects/${currentProject?.id}`,
+                          "_blank"
+                        );
+                      }}
+                    >
+                      <ExternalLinkIcon className="size-4" />
                     </WebPreviewNavigationButton>
                     {/* <WebPreviewNavigationButton
             tooltip="Maximize"

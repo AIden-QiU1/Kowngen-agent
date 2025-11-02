@@ -24,4 +24,7 @@ export class Projects {
 
   @CreateDateColumn()
   createdAt!: Date;
+
+  @Column({ nullable: true })
+  model?: string;
 }

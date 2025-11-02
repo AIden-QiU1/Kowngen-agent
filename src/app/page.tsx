@@ -408,6 +408,8 @@ export default function Home() {
             chatInputRef.current?.setModel("modelscope/ZhipuAI/GLM-4.6");
           } else if (data.provider === "zhipuai") {
             chatInputRef.current?.setModel("zhipuai/glm-4.6");
+          } else if (data.provider === "wanqing") {
+            chatInputRef.current?.setModel("wanqing/KAT-Coder-Pro-V1");
           }
         }}
       />

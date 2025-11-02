@@ -48,6 +48,7 @@ export function ApiModal({
   providers = [
     { value: "modelscope", label: "魔搭 modelscope" },
     { value: "zhipuai", label: "智谱 zhipuai" },
+    // { value: "wanqing", label: "万擎 wanqing" },
   ],
   title = "API Key",
   description = "不会保存该apikey",
