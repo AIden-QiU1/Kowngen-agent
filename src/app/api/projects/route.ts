@@ -26,8 +26,20 @@ export async function GET(req: Request) {
     take: pageSize,
   });
 
+  // TypeORM 返回 Entity 实例，需要转换为 DTO (Data Transfer Objects)
+  // 这是官方推荐的最佳实践，避免在 Next.js standalone 构建中序列化问题
+  // 参考: https://darraghoriordan.medium.com/postgresql-and-typeorm-9-tips-tricks-and-common-issues-9f1791b79699
+  const plainProjects = projects.map((p: Projects) => ({
+    id: p.id,
+    name: p.name,
+    cover: p.cover ?? null,
+    path: p.path,
+    createdAt: p.createdAt instanceof Date ? p.createdAt.toISOString() : p.createdAt,
+    model: p.model ?? null,
+  }));
+
   return NextResponse.json(
-    { projects, total, page, pageSize },
+    { projects: plainProjects, total, page, pageSize },
     { status: 200 }
   );
 }

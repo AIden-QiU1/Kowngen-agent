@@ -67,12 +67,34 @@ export default function Home() {
   const [showWebPreview, setShowWebPreview] = useState(false);
   const [webPreviewUrl, setWebPreviewUrl] = useState<string>("");
   const [showApiModal, setShowApiModal] = useState(false);
+  const [generatingProject, setGeneratingProject] = useState<{
+    projectId: string;
+    projectName: string;
+    startTime: number;
+  } | null>(null);
 
   const [apiInfo, setApiInfo] = useState<{ apiKey: string; provider: string }>({
     apiKey: "",
     provider: "modelscope",
   });
   const prompts = ["介绍日食,请创建课程", "讲述黑洞的形成过程,请创建课程"];
+
+  // 页面加载时恢复生成状态
+  useEffect(() => {
+    const saved = localStorage.getItem("generatingProject");
+    if (saved) {
+      try {
+        const data = JSON.parse(saved);
+        setGeneratingProject(data);
+        toast.info(`正在生成课程: ${data.projectName}`, {
+          duration: 5000,
+        });
+      } catch (e) {
+        console.error("Failed to parse generatingProject:", e);
+        localStorage.removeItem("generatingProject");
+      }
+    }
+  }, []);
   const {
     messages,
     setMessages,
@@ -110,6 +132,22 @@ export default function Home() {
         const stamp = `reload_ts=${Date.now()}`;
         url = `${base}${sep}${stamp}${hash ? `#${hash}` : ""}`;
         setWebPreviewUrl(url);
+      } else if (dataPart.type === "data-generation-start") {
+        // 保存生成状态到localStorage
+        const data = dataPart.data as {
+          projectId: string;
+          projectName: string;
+          startTime: number;
+        };
+        localStorage.setItem("generatingProject", JSON.stringify(data));
+        setGeneratingProject(data);
+        toast.info(`开始生成课程: ${data.projectName}`);
+      } else if (dataPart.type === "data-generation-complete") {
+        // 清除localStorage中的生成状态
+        const data = dataPart.data as { projectId: string };
+        localStorage.removeItem("generatingProject");
+        setGeneratingProject(null);
+        toast.success("课程生成完成！");
       }
     },
     onError: (error) => {
@@ -197,6 +235,27 @@ export default function Home() {
             <h1 className="text-[36px] font-medium md:text-[48px]">
               Konwgen Agent
             </h1>
+
+            {generatingProject && (
+              <Alert className="mt-4 mb-4 bg-blue-50 border-blue-200">
+                <Loader className="size-4 animate-spin" />
+                <AlertTitle className="font-bold">正在生成课程</AlertTitle>
+                <AlertDescription>
+                  <div className="text-left">
+                    <p className="font-medium">{generatingProject.projectName}</p>
+                    <p className="text-sm text-muted-foreground mt-1">
+                      开始时间: {new Date(generatingProject.startTime).toLocaleString()}
+                    </p>
+                    <p className="text-sm text-muted-foreground">
+                      预计需要 5-10 分钟，请耐心等待...
+                    </p>
+                    <p className="text-xs text-muted-foreground mt-2">
+                      💡 提示: 生成完成后会自动显示在项目列表中
+                    </p>
+                  </div>
+                </AlertDescription>
+              </Alert>
+            )}
 
             <div className="mt-4">
               <ProjectList></ProjectList>

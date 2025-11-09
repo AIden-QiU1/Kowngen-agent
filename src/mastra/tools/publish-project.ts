@@ -77,6 +77,18 @@ export const PublishProject = createTool({
       project.model = runtimeContext.get("model" as never);
 
       await projects.save(project);
+
+      // 通知前端清除localStorage中的生成状态
+      // writer 可能在某些场景下（如 SSR）为 undefined，需要检查
+      if (writer) {
+        writer.write({
+          type: "data-generation-complete",
+          data: {
+            projectId: project_id,
+          },
+          transient: true,
+        });
+      }
     } catch (err) {
       console.error(err);
     }

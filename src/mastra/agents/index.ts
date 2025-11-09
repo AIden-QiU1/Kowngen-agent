@@ -18,6 +18,7 @@ import { InitProject } from "../tools/init-project";
 import { Bash } from "../tools/bash";
 import { PublishProject } from "../tools/publish-project";
 import { SectionInfoTool } from "../tools/section-info";
+import { ChapterVideoAgent } from "./chapter-video-agent";
 
 export const agent = new Agent({
   name: "agent",
@@ -98,3 +99,5 @@ export const GenerateCourseAgent = new Agent({
   },
   inputProcessors: [],
 });
+
+export { ChapterVideoAgent };

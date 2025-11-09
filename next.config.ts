@@ -27,29 +27,20 @@ const nextConfig: NextConfig = {
       },
     ],
   },
-  experimental: {
-    serverComponentsExternalPackages: ["typeorm", "better-sqlite3", "pg"],
+  serverExternalPackages: ["typeorm", "better-sqlite3", "pg"],
+  webpack: (config, { isServer }) => {
+    if (isServer) {
+      // 防止 TypeORM 驱动在打包时被错误处理
+      // 参考: https://github.com/typeorm/typeorm/issues/9873
+      config.externals = config.externals || [];
+      config.externals.push({
+        "better-sqlite3": "commonjs better-sqlite3",
+        "pg": "commonjs pg",
+        "pg-native": "commonjs pg-native",
+      });
+    }
+    return config;
   },
-  // webpack: (config) => {
-  //   // 明确把以 LICENSE 结尾的文件当作纯文本资源
-  //   config.module.rules.push({
-  //     test: /LICENSE$/,
-  //     type: "asset/source",
-  //   });
-
-  //   // 让 JS/TS 规则排除 LICENSE（如果你有自定义 JS/TS 规则）
-  //   for (const r of config.module.rules) {
-  //     if (
-  //       r.test?.toString().includes("tsx") ||
-  //       r.test?.toString().includes("jsx")
-  //     ) {
-  //       r.exclude = Array.isArray(r.exclude)
-  //         ? [...r.exclude, /LICENSE$/]
-  //         : /LICENSE$/;
-  //     }
-  //   }
-  //   return config;
-  // },
 };
 
 export default nextConfig;

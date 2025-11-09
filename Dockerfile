@@ -2,11 +2,11 @@
 # 可选方案：使用 dockerproxy 镜像代理
 FROM docker.m.daocloud.io/library/node:20 AS base
 
-# 安装 bash 和 curl（兼容 Alpine/Debian）
+# 安装 bash、curl、make、gcc、ffmpeg（兼容 Alpine/Debian）
 RUN if command -v apk >/dev/null 2>&1; then \
-      apk add --no-cache bash curl; \
+      apk add --no-cache bash curl make gcc musl-dev ffmpeg; \
     else \
-      apt-get update && apt-get install -y --no-install-recommends bash curl && rm -rf /var/lib/apt/lists/*; \
+      apt-get update && apt-get install -y --no-install-recommends bash curl make gcc g++ ffmpeg && rm -rf /var/lib/apt/lists/*; \
     fi
 
 RUN npm install -g pnpm

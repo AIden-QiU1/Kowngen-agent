@@ -6,6 +6,7 @@ import { ToolCallOptions } from "ai";
 import path from "path";
 import fs from "fs";
 import { Bash } from "./bash";
+import { getMastra } from "../index";
 
 export const SectionInfoTool = createTool({
   id: "SectionInfo",
@@ -68,7 +69,35 @@ export const SectionInfoTool = createTool({
     if (current_section_index === outlines.length && outlines.length > 0) {
       return "所有章节已经生成完毕, 可执行Publish工具来完成发布";
     }
+
+    // 检查 current_section_index 是否有效
+    if (current_section_index < 0 || current_section_index >= outlines.length) {
+      return "没有找到待处理的章节或索引越界";
+    }
+
     const nextSection = outlines[current_section_index];
+
+    // 检查 nextSection 是否存在
+    if (!nextSection) {
+      return "无法获取章节信息，章节数据不完整";
+    }
+
+    // 辅助函数：判断是否需要生成视频
+    function shouldGenerateChapterVideo(section) {
+      // course模式的章节都生成视频
+      if (section.mode === "course") {
+        return true;
+      }
+      return false;
+    }
+
+    // 辅助函数：提取关键知识点
+    function extractKeyPoints(description) {
+      return description
+        .split(/[，。！？]/)
+        .filter(s => s.trim().length > 5)
+        .slice(0, 3);
+    }
     const { id, title, description, goal, mode, references } = nextSection;
     let lastSection;
     if (current_section_index > 0) {
@@ -80,6 +109,89 @@ export const SectionInfoTool = createTool({
     }
 
     runtimeContext.set("outlines" as never, outlines as never);
+
+    // 检查是否需要为当前章节生成视频
+    if (mode === "course" && shouldGenerateChapterVideo(nextSection)) {
+      let videoGenerationSuccess = false;
+
+      try {
+        console.log(`[视频生成] 🎬 开始生成章节 "${title}" 的视频`);
+        console.log(`[视频生成] 📝 章节${current_section_index + 1}/${outlines.length}`);
+
+        // 获取ChapterVideoAgent
+        const mastra = getMastra();
+        const chapterVideoAgent = mastra.getAgent("ChapterVideoAgent");
+        console.log(`[视频生成] 🤖 已获取ChapterVideoAgent`);
+
+        // 提取关键知识点
+        const keyPoints = extractKeyPoints(description);
+        console.log(`[视频生成] 🔑 提取关键知识点: ${keyPoints.join(', ')}`);
+
+        // 生成无缝拼接的完整视频
+        const prompt = `请为以下章节生成教学视频：
+
+章节标题：${title}
+章节描述：${description}
+教学目标：${goal}
+学习模式：${mode}
+关键知识点：${keyPoints.join(', ')}
+
+请使用ChapterVideosTool生成4个视频片段并拼接成完整视频，然后使用SmartVideoEmbedTool生成视频组件代码。`;
+
+        console.log(`[视频生成] 📤 发送视频生成请求`);
+        const response = await chapterVideoAgent.generate(prompt);
+        console.log(`[视频生成] 📥 收到Agent响应，长度: ${response.text?.length || 0} 字符`);
+
+        // 解析Agent响应
+        let videoResult = { videoUrl: '', thumbnail: '', duration: 0 };
+        let videoSectionCode = '';
+
+        if (response.text) {
+          try {
+            const parsed = JSON.parse(response.text);
+            videoResult = parsed.videoResult || videoResult;
+            videoSectionCode = parsed.videoSectionCode || '';
+            videoGenerationSuccess = !!(videoResult.videoUrl && videoSectionCode);
+            console.log(`[视频生成] ✅ JSON解析成功`);
+            console.log(`[视频生成] 📹 视频URL: ${videoResult.videoUrl}`);
+            console.log(`[视频生成] 🖼️ 缩略图: ${videoResult.thumbnail || '无'}`);
+            console.log(`[视频生成] ⏱️ 时长: ${videoResult.duration}秒`);
+            console.log(`[视频生成] 💻 组件代码长度: ${videoSectionCode.length}字符`);
+          } catch (e) {
+            console.log(`[视频生成] ⚠️ JSON解析失败，尝试文本提取`);
+            const urlMatch = response.text.match(/https?:\/\/[^\s"']+/);
+            if (urlMatch) {
+              videoResult.videoUrl = urlMatch[0];
+              videoGenerationSuccess = true;
+              console.log(`[视频生成] 📹 文本提取到视频URL: ${videoResult.videoUrl}`);
+            }
+          }
+        }
+
+        if (videoGenerationSuccess && videoSectionCode) {
+          // 保存视频章节组件
+          const componentPath = path.join(web_path, `src/components/sections/section-${current_section_index}-video.tsx`);
+          await fs.promises.writeFile(componentPath, videoSectionCode);
+
+          // 将视频信息添加到章节references
+          nextSection.references = [
+            ...(references || []),
+            videoResult.videoUrl
+          ];
+
+          console.log(`[视频生成] ✅ 视频生成完成`);
+          console.log(`[视频生成] 💾 组件保存路径: ${componentPath}`);
+          console.log(`[视频生成] 🔗 已添加到章节references`);
+        } else {
+          console.warn(`[视频生成] ❌ 未能生成有效视频内容`);
+          console.warn(`[视频生成] 📊 状态: videoUrl=${!!videoResult.videoUrl}, videoSectionCode=${!!videoSectionCode}`);
+        }
+
+      } catch (error) {
+        console.error(`[视频生成] ❌ 视频生成失败:`, error.message);
+        console.error(`[视频生成] 📍 错误位置: section-info.ts:107`);
+      }
+    }
 
     return `现在生成的课程章节为: ${title}
 ${description}

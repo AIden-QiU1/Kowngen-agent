@@ -22,10 +22,20 @@ type SectionProps = {
   mode: string;
 };
 
-// 动态导入所有 section 组件
+// 动态导入所有 section 组件（包括video版本）
 const sectionModules = import.meta.glob<{
   default: ComponentType<SectionProps>;
 }>("./components/sections/section-*.tsx");
+
+const videoSectionModules = import.meta.glob<{
+  default: ComponentType<SectionProps>;
+}>("./components/sections/section-*-video.tsx");
+
+// 合并所有section模块
+const allSectionModules = {
+  ...sectionModules,
+  ...videoSectionModules
+};
 
 type SectionsType = Record<
   string,
@@ -77,9 +87,9 @@ function App() {
 
   const sections = useMemo<SectionsType>(() => {
     return Object.fromEntries(
-      Object.entries(sectionModules)
+      Object.entries(allSectionModules)
         .map(([path, importFn]) => {
-          const match = path.match(/section-(\d+)\.tsx$/);
+          const match = path.match(/section-(\d+)(-video)?\.tsx$/);
           return match ? [`section${match[1]}`, lazy(importFn)] : null;
         })
         .filter(Boolean) as [

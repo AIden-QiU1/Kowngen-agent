@@ -2,7 +2,39 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 
 ## Getting Started
 
-First, run the development server:
+### 方式一：Docker Compose 部署（推荐）
+
+1. 创建 `.env.local` 文件并配置环境变量：
+
+```env
+MODEL_SCOPE_BASE_URL=your_api_base_url
+MODEL_SCOPE_API_KEY=your_api_key
+```
+
+2. 启动应用：
+
+```bash
+docker-compose build
+docker-compose up -d
+```
+
+3. 访问应用：[http://localhost:7860](http://localhost:7860)
+
+4. 查看日志：
+
+```bash
+docker-compose logs -f
+```
+
+5. 停止应用：
+
+```bash
+docker-compose down
+```
+
+### 方式二：本地开发模式
+
+运行开发服务器：
 
 ```bash
 npm run dev
@@ -14,11 +46,33 @@ pnpm dev
 bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+访问 [http://localhost:3000](http://localhost:3000) 查看应用。
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+可以通过修改 `app/page.tsx` 来编辑页面，文件会自动热更新。
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+本项目使用 [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) 自动优化和加载 [Geist](https://vercel.com/font) 字体。
+
+### 方式三：Docker 直接部署
+
+如果不使用 Docker Compose，也可以直接使用 Docker：
+
+```bash
+# 构建镜像
+docker build -t knowgen-agent .
+
+# 运行容器
+docker run -p 7860:7860 \
+  -e MODEL_SCOPE_BASE_URL=your_api_base_url \
+  -e MODEL_SCOPE_API_KEY=your_api_key \
+  knowgen-agent
+```
+
+## 环境变量说明
+
+必需的环境变量：
+
+- `MODEL_SCOPE_BASE_URL` - ModelScope API 地址
+- `MODEL_SCOPE_API_KEY` - ModelScope API 密钥
 
 ## Learn More
 

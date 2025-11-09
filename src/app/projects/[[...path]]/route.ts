@@ -3,6 +3,7 @@ export const dynamic = "force-dynamic";
 
 import fs from "node:fs";
 import path from "node:path";
+import { Readable } from "node:stream";
 
 function getContentType(filePath: string): string {
   const ext = path.extname(filePath).toLowerCase();
@@ -69,7 +70,8 @@ export async function GET(
   if (!isWithin(distDir, filePath)) {
     return new Response("Not found", { status: 404 });
   }
-  const stream = fs.createReadStream(filePath);
+  const nodeStream = fs.createReadStream(filePath);
+  const webStream = Readable.toWeb(nodeStream) as ReadableStream;
   const contentType = getContentType(filePath);
   const headers = new Headers({
     "Content-Type": contentType,
@@ -77,7 +79,7 @@ export async function GET(
       ? "no-store"
       : "public, max-age=31536000, immutable",
   });
-  return new Response(stream as unknown as ReadableStream, { headers });
+  return new Response(webStream, { headers });
 }
 
 export const HEAD = GET;

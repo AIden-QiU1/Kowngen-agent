@@ -1,0 +1,1 @@
+更新文件不要用serena工具，直接使用其他工具如Edit、Write、Read等。serena工具只用于代码分析和搜索。
