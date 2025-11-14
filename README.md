@@ -4,11 +4,21 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 
 ### 方式一：Docker Compose 部署（推荐）
 
-1. 创建 `.env.local` 文件并配置环境变量：
+1. 创建 `.env` 文件并配置环境变量：
 
+```bash
+# 复制示例配置文件
+cp .env.example .env
+
+# 编辑 .env 文件，填入你的 API 密钥
+# 至少需要配置一个 AI 模型提供商（推荐 ModelScope）
+```
+
+必需的环境变量：
 ```env
-MODEL_SCOPE_BASE_URL=your_api_base_url
-MODEL_SCOPE_API_KEY=your_api_key
+MODELSCOPE_BASE_URL=https://api-inference.modelscope.cn/v1
+MODELSCOPE_API_KEY=your_actual_api_key_here
+MODEL_SCOPE_BASE_URL=https://api-inference.modelscope.cn/
 ```
 
 2. 启动应用：
@@ -67,12 +77,65 @@ docker run -p 7860:7860 \
   knowgen-agent
 ```
 
-## 环境变量说明
+## 环境变量配置详解
 
-必需的环境变量：
+### 快速开始
 
-- `MODEL_SCOPE_BASE_URL` - ModelScope API 地址
-- `MODEL_SCOPE_API_KEY` - ModelScope API 密钥
+1. **复制配置模板**
+   ```bash
+   cp .env.example .env
+   ```
+
+2. **配置 AI 模型提供商（至少选择一个）**
+
+   **推荐：ModelScope**（免费额度，国内访问快）
+   ```env
+   MODELSCOPE_BASE_URL=https://api-inference.modelscope.cn/v1
+   MODELSCOPE_API_KEY=sk-xxxxxxxxxx
+   MODEL_SCOPE_BASE_URL=https://api-inference.modelscope.cn/
+   ```
+   获取 API Key：访问 [ModelScope](https://modelscope.cn) 注册并获取
+
+   **其他支持的提供商：**
+   - **智谱 AI (Zhipu)**：`ZHIPU_API_KEY=your_key`
+   - **DeepSeek**：`DEEPSEEK_API_KEY=your_key`
+   - **OpenAI**：`OPENAI_API_KEY=your_key`
+   - **Anthropic Claude**：`ANTHROPIC_API_KEY=your_key`
+   - **Google Gemini**：`GOOGLE_GENERATIVE_AI_API_KEY=your_key`
+
+3. **配置项目路径（可选，使用默认值即可）**
+   ```env
+   PROJECTS_PATH=./projects
+   WEBSITES_PATH=./websites
+   PROJECTS_TEMPLATE_DIR=./templates
+   ```
+
+4. **配置数据库（可选）**
+   ```env
+   # SQLite（默认，适合开发）
+   DATABASE_URL=file:./dev.db
+
+   # 或 PostgreSQL（适合生产）
+   DATABASE_URL=postgresql://user:password@localhost:5432/knowgen
+   ```
+
+### 完整配置选项
+
+查看 `.env.example` 文件了解所有可配置选项，包括：
+- 多个 AI 模型提供商
+- 数据库配置（PostgreSQL / SQLite）
+- 外部服务集成（Brave Search, Jina AI 等）
+- 网络代理设置
+- 项目路径配置
+
+### 环境变量优先级
+
+应用支持多种环境变量文件，按优先级排序：
+1. `.env.local`（本地开发，会被 Git 忽略）
+2. `.env`（通用配置，会被 Git 忽略）
+3. 环境变量（系统环境变量）
+
+⚠️ **注意**：永远不要提交包含真实 API Key 的文件到 Git！
 
 ## Learn More
 

@@ -1,39 +1,37 @@
 # 代码修改偏好设置
 
-## 用户要求
+## 文件操作工具使用规则
 
-**修改代码时优先使用 Edit 或 Write 工具，不要使用 replace_regex**
+**重要：不要使用 serena 的文件编辑工具**
 
-### 原因
-- replace_regex 不直观，用户完全不知道改了什么
-- Edit 和 Write 工具能让用户清楚看到修改内容
+在修改代码文件时，必须使用以下工具：
+- ✅ **Edit** - 用于编辑现有文件的内容
+- ✅ **Write** - 用于创建新文件或完全重写文件
+- ❌ **禁止使用** `mcp__serena__replace_regex` 等 serena 工具
+- ❌ **禁止使用** `mcp__serena__replace_symbol_body` 等 serena 符号编辑工具
+- ❌ **禁止使用** `mcp__serena__insert_after_symbol` 等 serena 插入工具
+- ❌ **禁止使用** 所有 `mcp__serena__*` 开头的代码编辑相关工具
 
-### 使用规则
+## 原因
+用户明确要求使用标准的 Edit 和 Write 工具，而不是 serena 提供的编辑工具。
 
-1. **优先级顺序**：
-   - 第一选择：`Edit` 工具 - 用于修改现有文件的部分内容
-   - 第二选择：`Write` 工具 - 用于创建新文件或完全重写文件
-   - 最后选择：`replace_regex` - 仅在简单的字符串替换时使用
+## 示例
+```typescript
+// ✅ 正确做法
+使用 Edit 工具修改文件内容
+使用 Write 工具创建新文件
 
-2. **何时使用 Edit**：
-   - 修改函数体
-   - 更新配置项
-   - 修改类定义
-   - 任何局部代码修改
+// ❌ 错误做法
+使用 mcp__serena__replace_regex
+使用 mcp__serena__replace_symbol_body
+使用 mcp__serena__insert_after_symbol
+使用 mcp__serena__insert_before_symbol
+```
 
-3. **何时使用 Write**：
-   - 创建新文件
-   - 重写整个文件（当修改范围很大时）
+## 适用范围
+所有代码文件的创建和修改操作。
 
-4. **何时使用 replace_regex**：
-   - 简单的单行替换
-   - 批量重命名变量（使用replace_all参数）
-   - 其他工具无法完成的情况
-
-## 重要提醒
-
-⚠️ **每次修改代码前都要先用 Read 工具读取文件，然后使用 Edit 工具进行修改**
-
-这样用户可以清楚地看到：
-- 修改前的代码（old_string）
-- 修改后的代码（new_string）
+## 注意事项
+- 只在读取代码、查找符号、搜索文件时可以使用 serena 工具
+- 任何涉及写入、修改、替换代码的操作都必须使用 Edit 或 Write 工具
+- 这是用户的强制性要求，必须严格遵守

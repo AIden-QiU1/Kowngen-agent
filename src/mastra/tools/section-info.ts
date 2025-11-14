@@ -83,12 +83,9 @@ export const SectionInfoTool = createTool({
     }
 
     // 辅助函数：判断是否需要生成视频
+    // 辅助函数：判断是否需要生成视频
     function shouldGenerateChapterVideo(section) {
-      // course模式的章节都生成视频
-      if (section.mode === "course") {
-        return true;
-      }
-      return false;
+      return section.mode === "course";
     }
 
     // 辅助函数：提取关键知识点
@@ -110,88 +107,78 @@ export const SectionInfoTool = createTool({
 
     runtimeContext.set("outlines" as never, outlines as never);
 
-    // 检查是否需要为当前章节生成视频
+    // 检查是否需要为当前章节生成概念视频（在概念生成章节，即非做题章节）
     if (mode === "course" && shouldGenerateChapterVideo(nextSection)) {
-      let videoGenerationSuccess = false;
-
       try {
-        console.log(`[视频生成] 🎬 开始生成章节 "${title}" 的视频`);
-        console.log(`[视频生成] 📝 章节${current_section_index + 1}/${outlines.length}`);
+        console.log(`[概念视频] 🎬 开始生成章节 "${title}" 的概念视频`);
+        console.log(`[概念视频] 📝 章节${current_section_index + 1}/${outlines.length} (模式: ${mode})`);
 
-        // 获取ChapterVideoAgent
-        const mastra = getMastra();
-        const chapterVideoAgent = mastra.getAgent("ChapterVideoAgent");
-        console.log(`[视频生成] 🤖 已获取ChapterVideoAgent`);
-
-        // 提取关键知识点
-        const keyPoints = extractKeyPoints(description);
-        console.log(`[视频生成] 🔑 提取关键知识点: ${keyPoints.join(', ')}`);
-
-        // 生成无缝拼接的完整视频
-        const prompt = `请为以下章节生成教学视频：
-
-章节标题：${title}
-章节描述：${description}
-教学目标：${goal}
-学习模式：${mode}
-关键知识点：${keyPoints.join(', ')}
-
-请使用ChapterVideosTool生成4个视频片段并拼接成完整视频，然后使用SmartVideoEmbedTool生成视频组件代码。`;
-
-        console.log(`[视频生成] 📤 发送视频生成请求`);
-        const response = await chapterVideoAgent.generate(prompt);
-        console.log(`[视频生成] 📥 收到Agent响应，长度: ${response.text?.length || 0} 字符`);
-
-        // 解析Agent响应
-        let videoResult = { videoUrl: '', thumbnail: '', duration: 0 };
-        let videoSectionCode = '';
-
-        if (response.text) {
-          try {
-            const parsed = JSON.parse(response.text);
-            videoResult = parsed.videoResult || videoResult;
-            videoSectionCode = parsed.videoSectionCode || '';
-            videoGenerationSuccess = !!(videoResult.videoUrl && videoSectionCode);
-            console.log(`[视频生成] ✅ JSON解析成功`);
-            console.log(`[视频生成] 📹 视频URL: ${videoResult.videoUrl}`);
-            console.log(`[视频生成] 🖼️ 缩略图: ${videoResult.thumbnail || '无'}`);
-            console.log(`[视频生成] ⏱️ 时长: ${videoResult.duration}秒`);
-            console.log(`[视频生成] 💻 组件代码长度: ${videoSectionCode.length}字符`);
-          } catch (e) {
-            console.log(`[视频生成] ⚠️ JSON解析失败，尝试文本提取`);
-            const urlMatch = response.text.match(/https?:\/\/[^\s"']+/);
-            if (urlMatch) {
-              videoResult.videoUrl = urlMatch[0];
-              videoGenerationSuccess = true;
-              console.log(`[视频生成] 📹 文本提取到视频URL: ${videoResult.videoUrl}`);
-            }
-          }
-        }
-
-        if (videoGenerationSuccess && videoSectionCode) {
-          // 保存视频章节组件
-          const componentPath = path.join(web_path, `src/components/sections/section-${current_section_index}-video.tsx`);
-          await fs.promises.writeFile(componentPath, videoSectionCode);
-
-          // 将视频信息添加到章节references
+        // 硬编码视频生成逻辑 - 直接调用工具
+        const { ConceptVideosTool } = await import("./concept-videos");
+        
+        console.log(`[概念视频] 🤖 直接调用ConceptVideosTool`);
+        
+        // 直接调用工具生成概念视频
+        const result = await ConceptVideosTool.execute({
+          context: { sectionTitle: title, sectionDescription: description, sectionGoal: goal },
+          runtimeContext,
+        }, { abortSignal });
+        
+        console.log(`[概念视频] 📥 收到工具响应，概念数量: ${result.concepts?.length || 0}`);
+        
+        const concepts = result.concepts || [];
+        
+        if (concepts.length > 0) {
+          // 将概念视频信息存储到章节数据中
+          nextSection.conceptVideos = concepts;
+          
+          // 将视频URL添加到references
+          const videoUrls = concepts.map(c => c.videoUrl);
           nextSection.references = [
             ...(references || []),
-            videoResult.videoUrl
+            ...videoUrls
           ];
 
-          console.log(`[视频生成] ✅ 视频生成完成`);
-          console.log(`[视频生成] 💾 组件保存路径: ${componentPath}`);
-          console.log(`[视频生成] 🔗 已添加到章节references`);
+          console.log(`[概念视频] ✅ 概念视频生成完成，共${concepts.length}个`);
+          concepts.forEach((c, i) => {
+            console.log(`[概念视频] 📹 概念${i + 1}: ${c.title} - ${c.videoUrl}`);
+          });
+          console.log(`[概念视频] 🔗 已添加到章节数据`);
         } else {
-          console.warn(`[视频生成] ❌ 未能生成有效视频内容`);
-          console.warn(`[视频生成] 📊 状态: videoUrl=${!!videoResult.videoUrl}, videoSectionCode=${!!videoSectionCode}`);
+          console.warn(`[概念视频] ❌ 未能生成有效的概念视频`);
         }
 
       } catch (error) {
-        console.error(`[视频生成] ❌ 视频生成失败:`, error.message);
-        console.error(`[视频生成] 📍 错误位置: section-info.ts:107`);
+        console.error(`[概念视频] ❌ 概念视频生成失败:`, error.message);
       }
+    } else {
+      console.log(`[概念视频] ⏭️ 跳过章节${current_section_index + 1}的视频生成（模式: ${mode}，仅在课程模式生成概念视频）`);
     }
+
+    // 准备概念视频信息
+    const conceptVideosInfo = nextSection.conceptVideos && nextSection.conceptVideos.length > 0
+      ? `
+
+🎬 本章节已自动生成${nextSection.conceptVideos.length}个核心概念动画视频：
+${nextSection.conceptVideos.map((c, i) => `${i + 1}. ${c.title}
+   描述：${c.description}
+   视频URL：${c.videoUrl}`).join('\n')}
+
+你可以在section组件开头使用ConceptVideoList组件展示这些概念视频：
+\`\`\`tsx
+import { ConceptVideoList } from "../concept-videos";
+
+const conceptVideos = ${JSON.stringify(nextSection.conceptVideos, null, 2)};
+
+// 在组件的return中，放在最开头
+return (
+  <div>
+    <ConceptVideoList concepts={conceptVideos} />
+    {/* 其他教学内容 */}
+  </div>
+);
+\`\`\``
+      : '';
 
     return `现在生成的课程章节为: ${title}
 ${description}
@@ -200,9 +187,10 @@ ${description}
 进度: ${current_section_index + 1} / ${outlines.length}
 ${
   references && references?.length > 0
-    ? `可参考资料: \n${references.map((x) => `- ${x}`).join("\n")}`
+    ? `可参考资料: 
+${references.map((x) => `- ${x}`).join("\n")}`
     : ""
-}
+}${conceptVideosInfo}
 
 根据以上信息创建一个section组件, 组件路径为: ${web_path}/src/components/sections/section-${
       current_section_index + 1
@@ -260,7 +248,7 @@ export default function Section1(props: SectionProps) {
   return (
     <div>
       <Streamdown
-        className={"size-full [&>*:first-child]:mt-0 [&>*:last-child]:mb-0">
+        className={"size-full [&>*:first-child]:mt-0 [&>*:last-child]:mb-0"}>
         {section_doc}
       </Streamdown>
       <form onSubmit={onCheck}>
@@ -284,7 +272,6 @@ export default function Section1(props: SectionProps) {
 </example>
 
 
-重要: 在生成下一章节时必须再次使用SectionInfo工具来获取下一章节的信息和当前进度
-      `;
+重要: 在生成下一章节时必须再次使用SectionInfo工具来获取下一章节的信息和当前进度`;
   },
 });

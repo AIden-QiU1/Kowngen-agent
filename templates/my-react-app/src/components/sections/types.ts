@@ -7,16 +7,13 @@ export interface SectionProps {
   onWhy?: () => void;
 }
 
-export interface VideoSegment {
-  type: "intro" | "concept" | "demo" | "summary";
-  url: string;
-  thumbnail?: string;
-  duration: number;
-  order: number;
+export interface ConceptVideo {
+  title: string;
+  description: string;
+  videoUrl: string;
+  thumbnail: string;
 }
 
-export interface VideoSectionProps extends SectionProps {
-  videos?: VideoSegment[];
-  combinedVideoUrl?: string;
-  sectionIndex: number;
+export interface SectionPropsWithConcepts extends SectionProps {
+  conceptVideos?: ConceptVideo[];
 }

@@ -19,6 +19,30 @@ import { MessageLengthLimiter } from "@/mastra/processors/compress-processor";
 import { RuntimeContext } from "@mastra/core/runtime-context";
 import { CreateProject } from "@/mastra/tools/create-project";
 import { InitProject } from "@/mastra/tools/init-project";
+
+/**
+ * Validate ModelScope API response and provide better error messages
+ */
+function handleModelScopeError(error: any): string {
+  if (error?.name === "AI_TypeValidationError") {
+    const errorValue = error?.value;
+    
+    // Check if choices is null - typically means API quota exceeded or model unavailable
+    if (errorValue?.choices === null) {
+      return `模型 ${errorValue?.model || "未知"} 返回空响应。可能原因：
+1. API配额已用尽
+2. 模型暂时不可用
+3. 请求参数不正确
+
+建议：
+- 检查 ModelScope API 配额
+- 尝试使用其他模型
+- 稍后重试`;
+    }
+  }
+  
+  return error?.message || "Unknown error";
+}
 export async function POST(req: Request) {
   const {
     agentId,
@@ -121,6 +145,9 @@ export async function POST(req: Request) {
         apiKey: apiKey,
       };
     }
+  } else {
+    // Fallback: Use environment variables if no provider/apiKey in headers
+    console.warn("No provider/apiKey in request headers, using environment variables");
   }
 
   if (model.toLowerCase().startsWith("wanqing/")) {
@@ -222,7 +249,8 @@ ${JSON.stringify(todos)}. Continue on with the tasks at hand if applicable.
     abortSignal: req.signal,
     onAbort: ({ steps }) => {
       // Handle cleanup when stream is aborted
-      console.log("Stream aborted after", steps.length, "steps");
+      console.log(`Stream aborted after ${steps.length} steps - This is normal if client disconnected`);
+      clearInterval(heartbeat);
       // Persist partial results to database
     },
     onFinish: ({ steps, usage }) => {
@@ -247,22 +275,31 @@ ${JSON.stringify(todos)}. Continue on with the tasks at hand if applicable.
 
       //console.log("Step finished after", event);
     },
-    onError: (error) => {
-      console.log("Stream error:", error);
+    onError: ({ error }) => {
+      console.error("Error in agent stream", { error });
+      // Log the full error details
+      if (typeof error === 'object' && error !== null) {
+        if ('cause' in error) {
+          console.error("Error cause:", JSON.stringify((error as any).cause));
+        }
+        if ('value' in error) {
+          console.error("Error value:", JSON.stringify((error as any).value));
+        }
+      }
     },
-    onChunk: (chunk) => {
+    onChunk: (chunk: any) => {
       // console.log("Stream chunk:", chunk);
     },
-    prepareStep: (options) => {
+    prepareStep: (options: any) => {
       console.log("Prepare step:", options);
       options.messages;
       return options;
     },
   });
 
-  let heartbeat;
+  let heartbeat: NodeJS.Timeout;
   const stream_2 = await createUIMessageStream({
-    execute: async (options) => {
+    execute: async (options: any) => {
       const { writer } = options;
       heartbeat = setInterval(() => {
         writer.write({
@@ -274,13 +311,16 @@ ${JSON.stringify(todos)}. Continue on with the tasks at hand if applicable.
 
       writer.merge(stream.toUIMessageStream());
     },
-    onFinish: ({ messages, responseMessage }) => {
+    onFinish: () => {
       clearInterval(heartbeat);
     },
     onError: (error: Error | undefined) => {
-      console.log("Stream error:", error);
+      console.error("Stream error:", error);
       clearInterval(heartbeat);
-      return error?.message ?? "Unknown error";
+      
+      // Use the error handler function
+      const errorMessage = handleModelScopeError(error);
+      return errorMessage;
     },
   });
 

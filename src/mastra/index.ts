@@ -5,7 +5,6 @@ import {
   DeepResearchAgent,
   GeneralAgent,
   GenerateCourseAgent,
-  ChapterVideoAgent,
 } from "./agents";
 import { testWorkflow } from "./workflows";
 import { getStorage, getVectorStore } from "./storage";
@@ -21,7 +20,6 @@ export const getMastra = () => {
         GeneralAgent,
         DeepResearchAgent,
         GenerateCourseAgent,
-        ChapterVideoAgent,
       },
       workflows: { testWorkflow },
       storage: getStorage(),
