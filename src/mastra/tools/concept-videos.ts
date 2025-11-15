@@ -212,6 +212,19 @@ async function generateConceptVideo(concept: Concept): Promise<VideoResult> {
   console.log(`生成概念视频: ${concept.title}`);
   console.log(`视频提示词: ${concept.videoPrompt}`);
 
+  const ZHIPU_API_KEY = process.env.ZHIPU_API_KEY;
+  const zhipuHeaders = {
+    Authorization: `Bearer ${ZHIPU_API_KEY}`,
+    "Content-Type": "application/json",
+  };
+
+  const DOUBAO_API_KEY = process.env.DOUBAO_API_KEY;
+
+  const doubaoHeaders = {
+    Authorization: `Bearer ${DOUBAO_API_KEY}`,
+    "Content-Type": "application/json",
+  };
+
   // 策略1: 优先使用智谱AI（如果配置了）
   if (ZHIPU_API_KEY) {
     try {
