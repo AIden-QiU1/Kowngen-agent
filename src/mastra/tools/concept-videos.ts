@@ -4,26 +4,6 @@ import { ToolCallOptions } from "ai";
 import { getModel } from "@/lib/providers";
 import { Agent } from "@mastra/core/agent";
 
-// 智谱AI API配置
-const ZHIPU_API_KEY = process.env.ZHIPU_API_KEY;
-// 豆包 API 配置
-const DOUBAO_API_KEY = process.env.DOUBAO_API_KEY;
-
-// 环境变量检查
-if (!ZHIPU_API_KEY && !DOUBAO_API_KEY) {
-  throw new Error("ZHIPU_API_KEY 或 DOUBAO_API_KEY 环境变量未设置，请在 .env.local 文件中至少配置一个 API 密钥");
-}
-
-const zhipuHeaders = {
-  "Authorization": `Bearer ${ZHIPU_API_KEY}`,
-  "Content-Type": "application/json",
-};
-
-const doubaoHeaders = {
-  "Authorization": `Bearer ${DOUBAO_API_KEY}`,
-  "Content-Type": "application/json",
-};
-
 // 概念定义
 interface Concept {
   title: string;
@@ -57,7 +37,7 @@ async function fetchWithRetry(
       if (i < maxRetries - 1) {
         const delay = initialDelay * Math.pow(2, i);
         console.log(`请求失败，${delay}ms后重试... (${i + 1}/${maxRetries})`);
-        await new Promise(resolve => setTimeout(resolve, delay));
+        await new Promise((resolve) => setTimeout(resolve, delay));
       }
     }
   }
@@ -69,13 +49,18 @@ async function fetchWithRetry(
  * 轮询异步视频任务结果
  */
 async function handleAsyncVideoTask(taskId: string): Promise<VideoResult> {
+  const ZHIPU_API_KEY = process.env.ZHIPU_API_KEY;
+  const zhipuHeaders = {
+    Authorization: `Bearer ${ZHIPU_API_KEY}`,
+    "Content-Type": "application/json",
+  };
   const maxAttempts = 120; // 最多轮询10分钟
   const pollInterval = 5000; // 每5秒轮询一次
 
   console.log(`开始轮询视频任务: ${taskId}`);
 
   for (let attempt = 0; attempt < maxAttempts; attempt++) {
-    await new Promise(resolve => setTimeout(resolve, pollInterval));
+    await new Promise((resolve) => setTimeout(resolve, pollInterval));
 
     const statusResponse = await fetchWithRetry(
       `https://open.bigmodel.cn/api/paas/v4/async-result/${taskId}`,
@@ -94,7 +79,7 @@ async function handleAsyncVideoTask(taskId: string): Promise<VideoResult> {
 
     const data = await statusResponse.json();
     console.log(`轮询${attempt + 1}/${maxAttempts}:`, data.task_status);
-    
+
     // 调试: 输出完整响应数据
     if (attempt === 0 || attempt % 10 === 0) {
       console.log(`完整响应数据:`, JSON.stringify(data, null, 2));
@@ -105,7 +90,11 @@ async function handleAsyncVideoTask(taskId: string): Promise<VideoResult> {
       const videoResult = data.video_result?.[0] || {};
       return {
         url: videoResult.url || data.video_url || data.result?.video_url,
-        thumbnail: videoResult.cover_image_url || data.cover_image_url || data.result?.cover_image_url || videoResult.url
+        thumbnail:
+          videoResult.cover_image_url ||
+          data.cover_image_url ||
+          data.result?.cover_image_url ||
+          videoResult.url,
       };
     }
 
@@ -122,6 +111,12 @@ async function handleAsyncVideoTask(taskId: string): Promise<VideoResult> {
  */
 async function generateVideoWithDoubao(prompt: string): Promise<VideoResult> {
   console.log(`使用豆包生成视频: ${prompt}`);
+  const DOUBAO_API_KEY = process.env.DOUBAO_API_KEY;
+
+  const doubaoHeaders = {
+    Authorization: `Bearer ${DOUBAO_API_KEY}`,
+    "Content-Type": "application/json",
+  };
 
   // 创建视频生成任务
   const response = await fetchWithRetry(
@@ -134,9 +129,9 @@ async function generateVideoWithDoubao(prompt: string): Promise<VideoResult> {
         content: [
           {
             type: "text",
-            text: prompt
-          }
-        ]
+            text: prompt,
+          },
+        ],
       }),
     },
     3,
@@ -145,7 +140,11 @@ async function generateVideoWithDoubao(prompt: string): Promise<VideoResult> {
 
   if (!response.ok) {
     const errorData = await response.json();
-    throw new Error(`创建豆包视频任务失败: ${response.status} ${response.statusText} - ${errorData.error?.message || '未知错误'}`);
+    throw new Error(
+      `创建豆包视频任务失败: ${response.status} ${response.statusText} - ${
+        errorData.error?.message || "未知错误"
+      }`
+    );
   }
 
   const result = await response.json();
@@ -162,7 +161,7 @@ async function generateVideoWithDoubao(prompt: string): Promise<VideoResult> {
   const pollInterval = 5000; // 每5秒轮询一次
 
   for (let attempt = 0; attempt < maxAttempts; attempt++) {
-    await new Promise(resolve => setTimeout(resolve, pollInterval));
+    await new Promise((resolve) => setTimeout(resolve, pollInterval));
 
     const statusResponse = await fetchWithRetry(
       `https://ark.cn-beijing.volces.com/api/v3/contents/generations/tasks/${taskId}`,
@@ -175,7 +174,9 @@ async function generateVideoWithDoubao(prompt: string): Promise<VideoResult> {
     );
 
     if (!statusResponse.ok) {
-      console.warn(`查询豆包任务状态失败: ${statusResponse.status}，继续轮询...`);
+      console.warn(
+        `查询豆包任务状态失败: ${statusResponse.status}，继续轮询...`
+      );
       continue;
     }
 
@@ -190,12 +191,14 @@ async function generateVideoWithDoubao(prompt: string): Promise<VideoResult> {
       console.log(`豆包视频生成完成: ${videoUrl}`);
       return {
         url: videoUrl,
-        thumbnail: videoUrl // 豆包暂时使用视频URL作为缩略图
+        thumbnail: videoUrl, // 豆包暂时使用视频URL作为缩略图
       };
     }
 
     if (data.status === "failed") {
-      throw new Error(`豆包视频生成失败: ${data.error || JSON.stringify(data)}`);
+      throw new Error(
+        `豆包视频生成失败: ${data.error || JSON.stringify(data)}`
+      );
     }
   }
 
@@ -226,7 +229,7 @@ async function generateConceptVideo(concept: Concept): Promise<VideoResult> {
             size: "1280x720",
             fps: 30,
             duration: 5,
-            watermark_enabled: true
+            watermark_enabled: true,
           }),
         },
         3,
@@ -306,7 +309,8 @@ async function generateVideoPromptWithAI(
     // 使用 Agent 生成文本
     const agent = new Agent({
       name: "video-prompt-generator",
-      instructions: "你是一个专业的视频脚本创作专家。请直接输出英文视频提示词，不要包含其他解释。",
+      instructions:
+        "你是一个专业的视频脚本创作专家。请直接输出英文视频提示词，不要包含其他解释。",
       model,
     });
 
@@ -336,11 +340,14 @@ async function extractConcepts(
   // 提取关键句子作为概念
   const sentences = sectionDescription
     .split(/[，。！？、；]/)
-    .map(s => s.trim())
-    .filter(s => s.length > 5 && s.length < 50);
+    .map((s) => s.trim())
+    .filter((s) => s.length > 5 && s.length < 50);
 
   // 根据内容长度决定概念数量（1-3个）
-  const conceptCount = Math.min(Math.max(1, Math.floor(sentences.length / 2)), 3);
+  const conceptCount = Math.min(
+    Math.max(1, Math.floor(sentences.length / 2)),
+    3
+  );
 
   const concepts: Concept[] = [];
 
@@ -349,8 +356,8 @@ async function extractConcepts(
 
     // 提取概念核心（去除修饰词）
     const conceptCore = sentence
-      .replace(/^(了解|学习|掌握|理解|认识|探索|发现)/, '')
-      .replace(/的(重要性|意义|作用|方法|原理|概念)$/, '')
+      .replace(/^(了解|学习|掌握|理解|认识|探索|发现)/, "")
+      .replace(/的(重要性|意义|作用|方法|原理|概念)$/, "")
       .trim();
 
     const conceptTitle = conceptCore.length > 0 ? conceptCore : sentence;
@@ -368,12 +375,12 @@ async function extractConcepts(
     concepts.push({
       title: `${sectionTitle} - ${conceptTitle}`,
       description: sentence,
-      videoPrompt
+      videoPrompt,
     });
 
     // 避免API频率限制，生成下一个提示词前等待1秒
     if (i < conceptCount - 1) {
-      await new Promise(resolve => setTimeout(resolve, 1000));
+      await new Promise((resolve) => setTimeout(resolve, 1000));
     }
   }
 
@@ -392,24 +399,27 @@ export const ConceptVideosTool = createTool({
     sectionGoal: z.string().describe("教学目标"),
   }),
   outputSchema: z.object({
-    concepts: z.array(z.object({
-      title: z.string().describe("概念标题"),
-      description: z.string().describe("概念描述"),
-      videoUrl: z.string().describe("视频URL"),
-      thumbnail: z.string().describe("缩略图URL"),
-    }))
+    concepts: z.array(
+      z.object({
+        title: z.string().describe("概念标题"),
+        description: z.string().describe("概念描述"),
+        videoUrl: z.string().describe("视频URL"),
+        thumbnail: z.string().describe("缩略图URL"),
+      })
+    ),
   }),
-  execute: async (
-    { context },
-    { abortSignal }: ToolCallOptions
-  ) => {
+  execute: async ({ context }, { abortSignal }: ToolCallOptions) => {
     const { sectionTitle, sectionDescription, sectionGoal } = context;
 
     console.log("开始生成概念视频:", sectionTitle);
 
     try {
       // 1. 提取核心概念（使用 AI 生成动态视频提示词）
-      const concepts = await extractConcepts(sectionTitle, sectionDescription, sectionGoal);
+      const concepts = await extractConcepts(
+        sectionTitle,
+        sectionDescription,
+        sectionGoal
+      );
       console.log(`已提取${concepts.length}个核心概念`);
 
       // 2. 为每个概念生成视频
@@ -431,7 +441,7 @@ export const ConceptVideosTool = createTool({
           // 避免API频率限制，等待3秒
           if (i < concepts.length - 1) {
             console.log("等待3秒后生成下一个视频...");
-            await new Promise(resolve => setTimeout(resolve, 3000));
+            await new Promise((resolve) => setTimeout(resolve, 3000));
           }
         } catch (error) {
           console.error(`生成概念视频失败: ${concept.title}`, error);
@@ -446,9 +456,8 @@ export const ConceptVideosTool = createTool({
       console.log(`概念视频生成完成，共${results.length}个视频`);
 
       return {
-        concepts: results
+        concepts: results,
       };
-
     } catch (error) {
       console.error("概念视频生成失败:", error);
       throw error;
