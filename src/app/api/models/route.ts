@@ -8,7 +8,7 @@ export async function GET(req: Request) {
   return NextResponse.json(
     {
       providers,
-      defaultModel: "modelscope/ZhipuAI/GLM-4.6",
+      defaultModel: "zhipuai/glm-4.6",
     },
     { status: 200 }
   );
