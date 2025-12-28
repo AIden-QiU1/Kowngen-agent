@@ -232,9 +232,7 @@ export default function Home() {
       >
         {messages.length == 0 && (
           <div className="max-w-screen-lg text-center w-full mb-4">
-            <h1 className="text-[36px] font-medium md:text-[48px]">
-              Konwgen Agent
-            </h1>
+            <h1 className="text-[36px] font-medium md:text-[48px]">启智之门</h1>
 
             {generatingProject && (
               <Alert className="mt-4 mb-4 bg-blue-50 border-blue-200">
@@ -242,9 +240,12 @@ export default function Home() {
                 <AlertTitle className="font-bold">正在生成课程</AlertTitle>
                 <AlertDescription>
                   <div className="text-left">
-                    <p className="font-medium">{generatingProject.projectName}</p>
+                    <p className="font-medium">
+                      {generatingProject.projectName}
+                    </p>
                     <p className="text-sm text-muted-foreground mt-1">
-                      开始时间: {new Date(generatingProject.startTime).toLocaleString()}
+                      开始时间:{" "}
+                      {new Date(generatingProject.startTime).toLocaleString()}
                     </p>
                     <p className="text-sm text-muted-foreground">
                       预计需要 5-10 分钟，请耐心等待...

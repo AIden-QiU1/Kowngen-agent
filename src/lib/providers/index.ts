@@ -47,8 +47,8 @@ export async function getProviders(): Promise<Provider[]> {
       name: "ZhipuAI",
       models: [
         {
-          id: "glm-4.6",
-          name: "GLM-4.6",
+          id: "glm-4.7",
+          name: "GLM-4.7",
         },
       ],
     });
